@@ -1,14 +1,16 @@
-import { Moon, Sun } from "lucide-react";
+import { Moon, Search, Sun } from "lucide-react";
 import * as React from "react";
 import { Link, NavLink, Route, Routes, useLocation } from "react-router-dom";
-import { components } from "@/registry/registry";
+import { components, GROUPS } from "@/registry/registry";
 import { Button } from "@/registry/ui/button";
 import { FluidHover, FluidItem } from "@/registry/ui/fluid-hover";
+import { Kbd } from "@/registry/ui/kbd";
 import { PixelPup } from "@/registry/ui/pixel-pup";
 import { Toaster } from "@/registry/ui/toast";
 import { Tooltip, TooltipProvider } from "@/registry/ui/tooltip";
 import { GithubMark, PawMark } from "./components/logo";
-import { PupFollow } from "./components/pup";
+import { PaletteContext, SitePalette } from "./components/palette";
+import { PupContext, usePupSettingsState } from "./components/pup";
 import { setDark, useDark } from "./components/theme";
 import { ComponentPage } from "./pages/component";
 import { GettingStarted } from "./pages/getting-started";
@@ -34,6 +36,7 @@ function Header() {
 						<NavLink to={`/docs/${components[0].name}`}>组件</NavLink>
 					</FluidItem>
 				</FluidHover>
+				<SearchButton />
 				<Tooltip content="GitHub" side="bottom">
 					<Button variant="ghost" size="icon" asChild>
 						<a href="https://github.com/dogxii/pawkit" aria-label="GitHub">
@@ -58,6 +61,32 @@ function Header() {
 	);
 }
 
+function SearchButton() {
+	const open = React.useContext(PaletteContext);
+	return (
+		<>
+			<button
+				type="button"
+				onClick={() => open(true)}
+				className="mx-2 hidden h-8 w-44 items-center gap-2 rounded-lg bg-fill px-2.5 text-[13px] text-fg-3 transition-colors hover:bg-fill-hover sm:flex"
+			>
+				<Search className="size-3.5" />
+				搜索
+				<Kbd className="ml-auto bg-surface">⌘K</Kbd>
+			</button>
+			<Button
+				variant="ghost"
+				size="icon"
+				aria-label="搜索"
+				onClick={() => open(true)}
+				className="sm:hidden"
+			>
+				<Search />
+			</Button>
+		</>
+	);
+}
+
 function Sidebar() {
 	const { pathname } = useLocation();
 	const current = pathname.split("/")[2] ?? "";
@@ -68,14 +97,20 @@ function Sidebar() {
 					<Link to="/docs">开始使用</Link>
 				</FluidItem>
 			</FluidHover>
-			<p className="mt-6 mb-1.5 px-2.5 text-[12px] text-fg-3">组件</p>
-			<FluidHover activeValue={current}>
-				{components.map((c) => (
-					<FluidItem asChild key={c.name} value={c.name} active={current === c.name}>
-						<Link to={`/docs/${c.name}`}>{c.title}</Link>
-					</FluidItem>
-				))}
-			</FluidHover>
+			{GROUPS.map((g) => (
+				<div key={g}>
+					<p className="mt-6 mb-1.5 px-2.5 text-[12px] text-fg-3">{g}</p>
+					<FluidHover activeValue={current}>
+						{components
+							.filter((c) => c.group === g)
+							.map((c) => (
+								<FluidItem asChild key={c.name} value={c.name} active={current === c.name}>
+									<Link to={`/docs/${c.name}`}>{c.title}</Link>
+								</FluidItem>
+							))}
+					</FluidHover>
+				</div>
+			))}
 		</nav>
 	);
 }
@@ -150,35 +185,46 @@ function ScrollToTop() {
 }
 
 export function App() {
-	const follow = React.useState(false);
+	const pup = usePupSettingsState();
+	const [p] = pup;
+	const [paletteOpen, setPaletteOpen] = React.useState(false);
 	return (
-		<PupFollow.Provider value={follow}>
-			<TooltipProvider>
-				<ScrollToTop />
-				<Header />
-				<Routes>
-					<Route path="/" element={<Home />} />
-					<Route
-						path="/docs"
-						element={
-							<DocsLayout>
-								<GettingStarted />
-							</DocsLayout>
-						}
+		<PupContext.Provider value={pup}>
+			<PaletteContext.Provider value={setPaletteOpen}>
+				<TooltipProvider>
+					<ScrollToTop />
+					<Header />
+					<Routes>
+						<Route path="/" element={<Home />} />
+						<Route
+							path="/docs"
+							element={
+								<DocsLayout>
+									<GettingStarted />
+								</DocsLayout>
+							}
+						/>
+						<Route
+							path="/docs/:name"
+							element={
+								<DocsLayout>
+									<ComponentPage />
+								</DocsLayout>
+							}
+						/>
+						<Route path="*" element={<NotFound />} />
+					</Routes>
+					<SitePalette open={paletteOpen} setOpen={setPaletteOpen} />
+					<Toaster />
+					<PixelPup
+						size={4}
+						follow={p.follow}
+						species={p.species}
+						palette={p.palette}
+						bark={p.bark || undefined}
 					/>
-					<Route
-						path="/docs/:name"
-						element={
-							<DocsLayout>
-								<ComponentPage />
-							</DocsLayout>
-						}
-					/>
-					<Route path="*" element={<NotFound />} />
-				</Routes>
-				<Toaster />
-				<PixelPup size={4} follow={follow[0]} />
-			</TooltipProvider>
-		</PupFollow.Provider>
+				</TooltipProvider>
+			</PaletteContext.Provider>
+		</PupContext.Provider>
 	);
 }

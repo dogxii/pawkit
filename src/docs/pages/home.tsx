@@ -1,20 +1,30 @@
-import { ArrowRight } from "lucide-react";
+import { ArrowRight, Plus, Search } from "lucide-react";
 import * as React from "react";
 import { Link } from "react-router-dom";
 import { cn } from "@/registry/lib/utils";
+import { Avatar, AvatarGroup } from "@/registry/ui/avatar";
 import { Button } from "@/registry/ui/button";
+import { Card } from "@/registry/ui/card";
+import { EmptyState } from "@/registry/ui/empty-state";
+import { Kbd } from "@/registry/ui/kbd";
 import { SegmentedControl } from "@/registry/ui/segmented-control";
 import { Slider } from "@/registry/ui/slider";
 import { Stepper } from "@/registry/ui/stepper";
 import { Switch } from "@/registry/ui/switch";
+import { Tabs, TabsList, TabsTrigger } from "@/registry/ui/tabs";
+import { toast } from "@/registry/ui/toast";
 import { Tuner, TunerColor, TunerNumber, TunerSection, TunerToggle } from "@/registry/ui/tuner";
 import { InstallCommand } from "../components/code";
 import { PawMark } from "../components/logo";
+import { PaletteContext } from "../components/palette";
 import { setDark, useDark } from "../components/theme";
+import DialogDemo from "../demos/dialog";
 import DropzoneDemo from "../demos/dropzone";
 import FluidHoverDemo from "../demos/fluid-hover";
+import JuicyButtonDemo from "../demos/juicy-button";
 import ListDemo from "../demos/list";
-import ToastDemo from "../demos/toast";
+import MenuDemo from "../demos/menu";
+import PopoverDemo from "../demos/popover";
 import TooltipDemo from "../demos/tooltip";
 
 function Cell({
@@ -102,6 +112,52 @@ function Controls() {
 	);
 }
 
+function TabsAvatar() {
+	return (
+		<div className="flex flex-col items-center gap-8">
+			<Tabs defaultValue="all">
+				<TabsList variant="pill">
+					<TabsTrigger value="all">全部</TabsTrigger>
+					<TabsTrigger value="unread">未读</TabsTrigger>
+					<TabsTrigger value="starred">星标</TabsTrigger>
+				</TabsList>
+			</Tabs>
+			<AvatarGroup max={4} size={36}>
+				<Avatar name="Dogxi" src="https://github.com/dogxii.png" />
+				<Avatar name="狗管家" />
+				<Avatar name="Jerry" />
+				<Avatar name="Viki" />
+				<Avatar name="Mochi" />
+				<Avatar name="Bun" />
+			</AvatarGroup>
+		</div>
+	);
+}
+
+function Overlays() {
+	const openPalette = React.useContext(PaletteContext);
+	return (
+		<div className="flex flex-col items-center gap-3">
+			<div className="flex flex-wrap items-center justify-center gap-2">
+				<MenuDemo />
+				<PopoverDemo />
+				<DialogDemo />
+			</div>
+			<div className="flex flex-wrap items-center justify-center gap-2">
+				<Button variant="surface" onClick={() => openPalette(true)}>
+					<Search /> 搜索 <Kbd className="ml-0.5">⌘K</Kbd>
+				</Button>
+				<Button
+					variant="surface"
+					onClick={() => toast.success("已保存", { description: "所有更改已同步到云端" })}
+				>
+					通知
+				</Button>
+			</div>
+		</div>
+	);
+}
+
 export function Home() {
 	return (
 		<main className="mx-auto max-w-[1160px] px-5 pb-24">
@@ -143,15 +199,34 @@ export function Home() {
 				<Cell to="fluid-hover" label="Fluid Hover" className="md:col-span-3 lg:col-span-4">
 					<FluidHoverDemo />
 				</Cell>
+				<Cell to="juicy-button" label="Juicy Button" className="md:col-span-3 lg:col-span-4">
+					<JuicyButtonDemo />
+				</Cell>
+				<Cell to="tabs" label="Tabs · Avatar" className="md:col-span-3 lg:col-span-4">
+					<TabsAvatar />
+				</Cell>
+				<Cell to="empty-state" label="Empty State" className="md:col-span-3 lg:col-span-4">
+					<Card className="w-64 p-0">
+						<EmptyState
+							title="书签文件夹是空的"
+							description="把喜欢的页面拖进来。"
+							action={
+								<Button size="sm" variant="primary">
+									<Plus /> 添加
+								</Button>
+							}
+						/>
+					</Card>
+				</Cell>
 				<Cell to="tooltip" label="Tooltip" className="md:col-span-3 lg:col-span-6 sm:min-h-[200px]">
 					<TooltipDemo />
 				</Cell>
 				<Cell
-					to="toast"
-					label="Toast · Button"
-					className="md:col-span-3 lg:col-span-6 sm:min-h-[200px]"
+					to="menu"
+					label="Menu · Popover · Dialog · Command · Toast"
+					className="md:col-span-6 lg:col-span-6 sm:min-h-[200px]"
 				>
-					<ToastDemo />
+					<Overlays />
 				</Cell>
 			</section>
 

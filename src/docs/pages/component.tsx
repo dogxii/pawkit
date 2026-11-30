@@ -40,7 +40,13 @@ export function ComponentPage() {
 			</header>
 
 			<section className="space-y-3">
-				<SegmentedControl aria-label="视图" size="sm" value={tab} onValueChange={setTab} options={["预览", "代码"]} />
+				<SegmentedControl
+					aria-label="视图"
+					size="sm"
+					value={tab}
+					onValueChange={setTab}
+					options={["预览", "代码"]}
+				/>
 				{tab === "预览" ? (
 					<Stage className="min-h-[340px]">
 						<Demo />

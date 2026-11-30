@@ -7,7 +7,12 @@ export interface RegistryEntry {
 	files: { path: string; target?: string }[];
 	dependencies?: string[];
 	registryDependencies?: string[];
+	/** Sidebar group. Entries with a group get a docs page. */
+	group?: Group;
 }
+
+export const GROUPS = ["控件", "展示", "浮层", "手感"] as const;
+export type Group = (typeof GROUPS)[number];
 
 export const registry: RegistryEntry[] = [
 	{
@@ -27,6 +32,7 @@ export const registry: RegistryEntry[] = [
 	},
 	{
 		name: "button",
+		group: "控件",
 		type: "registry:ui",
 		title: "Button",
 		description: "按下会轻轻缩一下的按钮，loading 时宽度不跳。",
@@ -36,6 +42,7 @@ export const registry: RegistryEntry[] = [
 	},
 	{
 		name: "switch",
+		group: "控件",
 		type: "registry:ui",
 		title: "Switch",
 		description: "iOS 风格开关，按住时滑块会被拉长。",
@@ -45,6 +52,7 @@ export const registry: RegistryEntry[] = [
 	},
 	{
 		name: "segmented-control",
+		group: "控件",
 		type: "registry:ui",
 		title: "Segmented Control",
 		description: "一颗白色药丸滑向你的选择。",
@@ -53,6 +61,7 @@ export const registry: RegistryEntry[] = [
 	},
 	{
 		name: "stepper",
+		group: "控件",
 		type: "registry:ui",
 		title: "Stepper",
 		description: "数字顺着你按的方向滚动，长按会加速连发。",
@@ -62,6 +71,7 @@ export const registry: RegistryEntry[] = [
 	},
 	{
 		name: "slider",
+		group: "控件",
 		type: "registry:ui",
 		title: "Slider",
 		description: "粗一点的轨道，拖动时滑块微微放大。",
@@ -71,6 +81,7 @@ export const registry: RegistryEntry[] = [
 	},
 	{
 		name: "input",
+		group: "控件",
 		type: "registry:ui",
 		title: "Input",
 		description: "填充式输入框，无边框；附带带快捷键提示的搜索框。",
@@ -80,6 +91,7 @@ export const registry: RegistryEntry[] = [
 	},
 	{
 		name: "card",
+		group: "展示",
 		type: "registry:ui",
 		title: "Card",
 		description: "安静的表面，用阴影和一阶灰度分层，而不是边框。",
@@ -88,6 +100,7 @@ export const registry: RegistryEntry[] = [
 	},
 	{
 		name: "list",
+		group: "展示",
 		type: "registry:ui",
 		title: "List",
 		description: "iOS 设置页式分组列表，分隔线从图标之后开始。",
@@ -97,6 +110,7 @@ export const registry: RegistryEntry[] = [
 	},
 	{
 		name: "tooltip",
+		group: "浮层",
 		type: "registry:ui",
 		title: "Tooltip",
 		description: "第一次等一下，之后立刻出现 —— 像原生工具栏。",
@@ -106,6 +120,7 @@ export const registry: RegistryEntry[] = [
 	},
 	{
 		name: "fluid-hover",
+		group: "手感",
 		type: "registry:ui",
 		title: "Fluid Hover",
 		description: "一块高亮跟着指针滑行，不在每个缝隙里闪烁。",
@@ -114,6 +129,7 @@ export const registry: RegistryEntry[] = [
 	},
 	{
 		name: "dropzone",
+		group: "手感",
 		type: "registry:ui",
 		title: "Dropzone",
 		description: "上传进度不是一根条，而是看着照片从上到下清晰起来。",
@@ -123,6 +139,7 @@ export const registry: RegistryEntry[] = [
 	},
 	{
 		name: "toast",
+		group: "浮层",
 		type: "registry:ui",
 		title: "Toast",
 		description: "叠在底部的通知，鼠标移上去会展开。",
@@ -132,6 +149,7 @@ export const registry: RegistryEntry[] = [
 	},
 	{
 		name: "tuner",
+		group: "手感",
 		type: "registry:ui",
 		title: "Tuner",
 		description: "实时调参面板。数字可以直接拖动，按住 Shift ×10。",
@@ -141,6 +159,7 @@ export const registry: RegistryEntry[] = [
 	},
 	{
 		name: "kbd",
+		group: "控件",
 		type: "registry:ui",
 		title: "Kbd",
 		description: "键盘按键提示。",
@@ -149,11 +168,109 @@ export const registry: RegistryEntry[] = [
 	},
 	{
 		name: "pixel-pup",
+		group: "手感",
 		type: "registry:ui",
 		title: "Pixel Pup",
-		description: "一只跟着鼠标跑的像素小狗，追上了会坐下，没人理会睡着。点它。",
+		description:
+			"安静地待在角落的像素小狗（或小猫）。靠近会摇尾巴，久了会睡着；可以点、可以拖，颜色随你。",
 		files: [{ path: "registry/ui/pixel-pup.tsx" }],
+	},
+	{
+		name: "sounds",
+		type: "registry:lib",
+		group: "手感",
+		title: "Sounds",
+		description: "用 WebAudio 实时合成的 UI 音效，没有音频文件。默认关闭。",
+		files: [{ path: "registry/lib/sounds.ts" }],
+	},
+	{
+		name: "juicy-button",
+		type: "registry:ui",
+		group: "控件",
+		title: "Juicy Button",
+		description: "游戏 UI 式的多汁按钮：厚边、高光，悬停抬起，按下沉到底。",
+		files: [{ path: "registry/ui/juicy-button.tsx" }],
+		registryDependencies: ["utils", "sounds"],
+	},
+	{
+		name: "tabs",
+		type: "registry:ui",
+		group: "展示",
+		title: "Tabs",
+		description: "指示条滑向当前标签，下划线或药丸两种样式。",
+		files: [{ path: "registry/ui/tabs.tsx" }],
+		dependencies: ["radix-ui"],
+		registryDependencies: ["utils"],
+	},
+	{
+		name: "avatar",
+		type: "registry:ui",
+		group: "展示",
+		title: "Avatar",
+		description: "加载失败时显示带底色的首字母（中文名取最后一个字），可以叠成一组。",
+		files: [{ path: "registry/ui/avatar.tsx" }],
+		dependencies: ["radix-ui"],
+		registryDependencies: ["utils"],
+	},
+	{
+		name: "empty-state",
+		type: "registry:ui",
+		group: "展示",
+		title: "Empty State",
+		description: "空状态插图是缩小版的真实界面线框，而不是剪贴画。",
+		files: [{ path: "registry/ui/empty-state.tsx" }],
+		registryDependencies: ["utils"],
+	},
+	{
+		name: "popover",
+		type: "registry:ui",
+		group: "浮层",
+		title: "Popover",
+		description: "从触发点长出来的浮层。",
+		files: [{ path: "registry/ui/popover.tsx" }],
+		dependencies: ["radix-ui"],
+		registryDependencies: ["utils"],
+	},
+	{
+		name: "menu",
+		type: "registry:ui",
+		group: "浮层",
+		title: "Menu",
+		description: "下拉菜单，支持快捷键、勾选和子菜单。分组靠留白，不靠粗线。",
+		files: [{ path: "registry/ui/menu.tsx" }],
+		dependencies: ["radix-ui", "lucide-react"],
+		registryDependencies: ["utils"],
+	},
+	{
+		name: "dialog",
+		type: "registry:ui",
+		group: "浮层",
+		title: "Dialog",
+		description: "弹簧弹入的对话框，背景轻轻模糊。",
+		files: [{ path: "registry/ui/dialog.tsx" }],
+		dependencies: ["radix-ui", "lucide-react"],
+		registryDependencies: ["utils"],
+	},
+	{
+		name: "sheet",
+		type: "registry:ui",
+		group: "浮层",
+		title: "Sheet",
+		description: "从右侧滑出，或像 iOS 一样从底部升起的面板。",
+		files: [{ path: "registry/ui/sheet.tsx" }],
+		dependencies: ["radix-ui"],
+		registryDependencies: ["utils"],
+	},
+	{
+		name: "command",
+		type: "registry:ui",
+		group: "浮层",
+		title: "Command",
+		description: "⌘K 命令面板。试试在这个网站上按 ⌘K。",
+		files: [{ path: "registry/ui/command.tsx" }],
+		dependencies: ["cmdk", "radix-ui", "lucide-react"],
+		registryDependencies: ["utils"],
 	},
 ];
 
-export const components = registry.filter((r) => r.type === "registry:ui");
+export const components = GROUPS.flatMap((g) => registry.filter((r) => r.group === g));

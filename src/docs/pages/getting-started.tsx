@@ -40,6 +40,21 @@ export function GettingStarted() {
 			</section>
 
 			<section className="space-y-3">
+				<h2 className="font-semibold text-[17px] text-fg">小狗</h2>
+				<p>
+					想让你的网站也住一只？
+					<Link
+						to="/docs/pixel-pup"
+						className="text-fg underline decoration-fg-3 underline-offset-4"
+					>
+						Pixel Pup
+					</Link>{" "}
+					可以换颜色、换成小猫、改叫声。
+				</p>
+				<InstallCommand name="pixel-pup" />
+			</section>
+
+			<section className="space-y-3">
 				<h2 className="font-semibold text-[17px] text-fg">给 Agent</h2>
 				<p>
 					把{" "}

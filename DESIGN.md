@@ -18,6 +18,7 @@ Quiet, soft, tactile. Light and airy by default, layered dark mode. Like an iOS 
 8. **Respect the cursor.** Highlights glide between items (Fluid Hover). Tooltips wait once, then show at once. Numbers scrub.
 9. **Show, don't bar.** Progress reveals the real thing (the photo sharpening), not just a bar.
 10. **One little delight per surface.** A pixel pup, a bark, a rolling digit. Never more than one.
+11. **Quiet by default.** Sounds are off until the user turns them on. The pup rests; it only reacts when you come close.
 
 ## Tokens
 

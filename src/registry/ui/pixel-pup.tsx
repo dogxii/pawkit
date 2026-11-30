@@ -1,13 +1,13 @@
 import * as React from "react";
 
-/* 16×11 sprites. b body · w cream · e ear · k eye/nose · c closed eye · t tail */
-const BASE = {
+/* 16×11 sprites, facing right. b body · t tail · w belly · e ear · k eye · n nose · c closed eye */
+const DOG = {
 	sit: [
 		"..........e..e..",
 		"..........ee.ee.",
 		".........bbbbbb.",
 		".........bbbkbbb",
-		".........bbbbbbk",
+		".........bbbbbbn",
 		"........wwwwbbb.",
 		".......bbwwww...",
 		"t.....bbbbbww...",
@@ -20,7 +20,7 @@ const BASE = {
 		"..........ee.ee.",
 		".........bbbbbb.",
 		".........bbbkbbb",
-		".........bbbbbbk",
+		".........bbbbbbn",
 		"t.......wwwwbbb.",
 		"t......bbwwww...",
 		".t....bbbbbww...",
@@ -33,7 +33,7 @@ const BASE = {
 		"..........ee.ee.",
 		".........bbbbbb.",
 		".........bbbkbbb",
-		"t........bbbbbbk",
+		"t........bbbbbbn",
 		"tt.......wwwbbb.",
 		".tbbbbbbbbwww...",
 		"..bbbbbbbbbbb...",
@@ -46,7 +46,7 @@ const BASE = {
 		"..........ee.ee.",
 		"t........bbbbbb.",
 		"t........bbbkbbb",
-		".t.......bbbbbbk",
+		".t.......bbbbbbn",
 		"..b......wwwbbb.",
 		"..bbbbbbbbwww...",
 		"..bbbbbbbbbbb...",
@@ -59,7 +59,7 @@ const BASE = {
 		"t.........ee.ee.",
 		"tt.......bbbbbb.",
 		".t.......bbbkbbb",
-		"..b......bbbbbbk",
+		"..b......bbbbbbn",
 		"..bbbbbbbwwwbbb.",
 		"..bbbbbbbbwww...",
 		"..bbbbbbbbbbb...",
@@ -75,32 +75,140 @@ const BASE = {
 		"................",
 		".........ee.ee..",
 		"t.......bbbbbb..",
-		"tbbbbbbbbbccbbbk",
+		"tbbbbbbbbbccbbbn",
 		".bbbbbbbbbbbbbb.",
 		".wwbbbbbbbbwwww.",
 		"................",
 	],
 };
 
-type Pose = keyof typeof BASE;
-
-const PALETTE: Record<string, string> = {
-	b: "#e9a867",
-	t: "#e9a867",
-	w: "#fff4e6",
-	e: "#c9783c",
-	c: "#b8763f",
-	k: "#2b2420",
+const CAT: typeof DOG = {
+	sit: [
+		"...........e..e.",
+		"..........ee.ee.",
+		"..........bbbbb.",
+		"..........bbkbbb",
+		"..........bbbbbn",
+		"...........wbbb.",
+		"t.........bwww..",
+		"t........bbwww..",
+		"t.......bbbbww..",
+		".t......bbbbww..",
+		".tbbbbbbbbbwbw..",
+	],
+	sitWag: [
+		"...........e..e.",
+		"..........ee.ee.",
+		"..........bbbbb.",
+		"..........bbkbbb",
+		"..........bbbbbn",
+		"t..........wbbb.",
+		".t........bwww..",
+		".t.......bbwww..",
+		"..t.....bbbbww..",
+		"..t.....bbbbww..",
+		"...bbbbbbbbwbw..",
+	],
+	stand: [
+		"...........e..e.",
+		"t.........ee.ee.",
+		"t.........bbbbb.",
+		".t........bbkbbb",
+		".t........bbbbbn",
+		"..t......bbwbb..",
+		"..bbbbbbbbbww...",
+		"..bbbbbbbbbbw...",
+		"..bbbbbbbbbbb...",
+		"..b.b....b.b....",
+		"..w.w....w.w....",
+	],
+	standWag: [
+		"...........e..e.",
+		"..........ee.ee.",
+		"t.........bbbbb.",
+		"t.........bbkbbb",
+		".t........bbbbbn",
+		"..t......bbwbb..",
+		"..bbbbbbbbbww...",
+		"..bbbbbbbbbbw...",
+		"..bbbbbbbbbbb...",
+		"..b.b....b.b....",
+		"..w.w....w.w....",
+	],
+	run: [
+		"...........e..e.",
+		"..........ee.ee.",
+		"tt........bbbbb.",
+		"..t.......bbkbbb",
+		"...t......bbbbbn",
+		"...bbbbbbbbwbb..",
+		"..bbbbbbbbbbw...",
+		"..bbbbbbbbbbb...",
+		".bb.........bb..",
+		"bw...........wb.",
+		"................",
+	],
+	sleep: [
+		"................",
+		"................",
+		"................",
+		"................",
+		"................",
+		"...........e.e..",
+		"......bbbbbbbbb.",
+		".....bbbbbbbccbn",
+		"....bbbbbbbbbbb.",
+		".ttbbbbbbbbbbww.",
+		".twwbbbbbbbbbw..",
+	],
 };
 
-function Sprite({ pose, blink, px }: { pose: Pose; blink: boolean; px: number }) {
+type Pose = keyof typeof DOG;
+export type PupSpecies = "dog" | "cat";
+
+export interface PupPalette {
+	body: string;
+	belly: string;
+	ear: string;
+	eye: string;
+	nose?: string;
+}
+
+/** Built-in coats. Pass a name, or your own PupPalette. */
+export const PUP_PALETTES = {
+	shiba: { body: "#e9a867", belly: "#fff4e6", ear: "#c9783c", eye: "#2b2420" },
+	cream: { body: "#f1d7ae", belly: "#fffaf0", ear: "#dcb27c", eye: "#3a2e26" },
+	cocoa: { body: "#8b5e3c", belly: "#f1d9bd", ear: "#6b4429", eye: "#1d1410" },
+	husky: { body: "#8c95a1", belly: "#f4f6f8", ear: "#5e6670", eye: "#1f2937", nose: "#1f2937" },
+	midnight: { body: "#3d3a40", belly: "#e9e4dc", ear: "#29262b", eye: "#f5c542", nose: "#f19ab0" },
+	ginger: { body: "#f39c4a", belly: "#fff1df", ear: "#d9762a", eye: "#3b2a1a", nose: "#f19ab0" },
+} satisfies Record<string, PupPalette>;
+export type PupPaletteName = keyof typeof PUP_PALETTES;
+
+function resolve(p: PupPalette): Record<string, string> {
+	return { b: p.body, t: p.body, w: p.belly, e: p.ear, k: p.eye, n: p.nose ?? p.eye, c: p.ear };
+}
+
+function Sprite({
+	sprites,
+	pose,
+	blink,
+	px,
+	colors,
+}: {
+	sprites: typeof DOG;
+	pose: Pose;
+	blink: boolean;
+	px: number;
+	colors: Record<string, string>;
+}) {
 	// One path per color: no seams between pixels when the pup is rotated or scaled.
 	const paths: Record<string, string> = {};
-	BASE[pose].forEach((row, y) => {
+	sprites[pose].forEach((row, y) => {
 		[...row].forEach((ch, x) => {
 			if (ch === ".") return;
-			const c = PALETTE[blink && y === 3 && ch === "k" ? "c" : ch]; // the eye is the only "k" on row 3
-			paths[c] = `${paths[c] ?? ""}M${x} ${y}h1v1h-1z`;
+			const fill = colors[blink && ch === "k" ? "c" : ch];
+			paths[fill] = `${paths[fill] ?? ""}M${x} ${y}h1v1h-1z`;
 		});
 	});
 	return (
@@ -119,9 +227,32 @@ function Sprite({ pose, blink, px }: { pose: Pose; blink: boolean; px: number })
 	);
 }
 
+/** A static sprite, e.g. for previews or avatars. */
+function PupSprite({
+	species = "dog",
+	palette = species === "cat" ? "ginger" : "shiba",
+	pose = "sit",
+	size = 4,
+}: {
+	species?: PupSpecies;
+	palette?: PupPaletteName | PupPalette;
+	pose?: Pose;
+	size?: number;
+}) {
+	const colors = resolve(typeof palette === "string" ? PUP_PALETTES[palette] : palette);
+	return (
+		<Sprite
+			sprites={species === "cat" ? CAT : DOG}
+			pose={pose}
+			blink={false}
+			px={size}
+			colors={colors}
+		/>
+	);
+}
+
 const STORE = "pk-pup";
 const NEAR = 160;
-const SLEEP_AFTER = 20_000;
 
 type Mood = "sit" | "alert" | "sleep";
 
@@ -130,6 +261,13 @@ interface PixelPupProps {
 	size?: number;
 	/** Chase the cursor instead of resting. Off by default — the pup is quiet. */
 	follow?: boolean;
+	species?: PupSpecies;
+	/** A preset name or your own colors. */
+	palette?: PupPaletteName | PupPalette;
+	/** What it says when petted. Defaults to 汪! / 喵~ */
+	bark?: string;
+	/** Milliseconds of quiet before it dozes off. */
+	sleepAfter?: number;
 }
 
 /**
@@ -137,7 +275,19 @@ interface PixelPupProps {
  * stands up and wags when you come near, and dozes off when you leave.
  * Click to pet. Drag to carry it anywhere — it remembers the spot.
  */
-function PixelPup({ size = 3, follow = false }: PixelPupProps) {
+function PixelPup({
+	size = 3,
+	follow = false,
+	species = "dog",
+	palette = species === "cat" ? "ginger" : "shiba",
+	bark,
+	sleepAfter = 20_000,
+}: PixelPupProps) {
+	const sprites = species === "cat" ? CAT : DOG;
+	const colors = React.useMemo(
+		() => resolve(typeof palette === "string" ? PUP_PALETTES[palette] : palette),
+		[palette],
+	);
 	const w = 16 * size;
 	const h = 11 * size;
 	const [pos, setPos] = React.useState<{ x: number; y: number } | null>(null);
@@ -177,8 +327,8 @@ function PixelPup({ size = 3, follow = false }: PixelPupProps) {
 
 	const scheduleSleep = React.useCallback(() => {
 		window.clearTimeout(sleepTimer.current);
-		sleepTimer.current = window.setTimeout(() => setMood("sleep"), SLEEP_AFTER);
-	}, []);
+		sleepTimer.current = window.setTimeout(() => setMood("sleep"), sleepAfter);
+	}, [sleepAfter]);
 
 	// Mount: restore spot, listen to the cursor (rAF-throttled, no polling).
 	React.useEffect(() => {
@@ -287,7 +437,7 @@ function PixelPup({ size = 3, follow = false }: PixelPupProps) {
 		setMood("alert");
 		scheduleSleep();
 		setFx({ id: Date.now(), name: "hop" });
-		setBubble({ id: Date.now(), text: "汪!" });
+		setBubble({ id: Date.now(), text: bark ?? (species === "cat" ? "喵~" : "汪!") });
 	};
 
 	if (!pos) return null;
@@ -309,7 +459,7 @@ function PixelPup({ size = 3, follow = false }: PixelPupProps) {
 	return (
 		<button
 			type="button"
-			aria-label="Pixel pup"
+			aria-label={species === "cat" ? "Pixel cat" : "Pixel pup"}
 			onPointerDown={(e) => {
 				if (e.button !== 0) return;
 				e.currentTarget.setPointerCapture(e.pointerId);
@@ -380,7 +530,7 @@ function PixelPup({ size = 3, follow = false }: PixelPupProps) {
 					}}
 				>
 					<span className="block" style={{ transform: flip ? "scaleX(-1)" : undefined }}>
-						<Sprite pose={pose} blink={blink} px={size} />
+						<Sprite sprites={sprites} pose={pose} blink={blink} px={size} colors={colors} />
 					</span>
 				</span>
 			</span>
@@ -401,4 +551,4 @@ function PixelPup({ size = 3, follow = false }: PixelPupProps) {
 	);
 }
 
-export { PixelPup };
+export { PixelPup, PupSprite };

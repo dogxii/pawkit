@@ -11,9 +11,7 @@ const SRC = join(import.meta.dir, "../src");
 const OUT = join(import.meta.dir, "../public/r");
 
 const rewrite = (code: string) =>
-	code
-		.replaceAll("@/registry/lib/utils", "@/lib/utils")
-		.replaceAll("@/registry/ui/", "@/components/ui/");
+	code.replaceAll("@/registry/lib/", "@/lib/").replaceAll("@/registry/ui/", "@/components/ui/");
 
 await mkdir(OUT, { recursive: true });
 
