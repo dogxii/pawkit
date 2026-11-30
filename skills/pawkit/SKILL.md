@@ -7,9 +7,26 @@ description: Build React UI with PawKit (https://ui.dogxi.me), Dogxi's quiet, so
 
 ## Setup
 
-PawKit is a shadcn registry: components are copied into your project as source. Needs React 19 + Tailwind CSS v4.
+Needs React 19 + Tailwind CSS v4. Two ways in; pick one per project.
 
-1. Register the namespace once in `components.json`:
+### npm (default)
+
+```bash
+npm i @pawkit/ui
+```
+
+```css
+@import "tailwindcss";
+@import "@pawkit/ui/styles.css";
+```
+
+```tsx
+import { Button, Switch, toast, Toaster } from "@pawkit/ui";
+```
+
+### shadcn (copy the source in, edit freely)
+
+Register the namespace once in `components.json`:
 
 ```json
 {
@@ -19,10 +36,8 @@ PawKit is a shadcn registry: components are copied into your project as source. 
 }
 ```
 
-2. Install the theme and import it after Tailwind:
-
 ```bash
-npx shadcn@latest add @pawkit/theme
+npx shadcn@latest add @pawkit/theme @pawkit/button
 ```
 
 ```css
@@ -30,15 +45,16 @@ npx shadcn@latest add @pawkit/theme
 @import "./styles/pawkit.css";
 ```
 
-3. Add components: `npx shadcn@latest add @pawkit/button @pawkit/list`. Dependencies come along.
+Components land in `components/ui/` and import from `@/components/ui/<name>`.
 
 Every component has a Markdown page with usage and full source: `https://ui.dogxi.me/docs/<name>.md`.
 
 ## Working with PawKit
 
 - Before using a component, fetch its page (`https://ui.dogxi.me/docs/<name>.md`): it has a usage example and the full source, so you know the real props.
-- Check `components/ui/` first; if a component is missing, install it with the CLI rather than writing your own.
-- The code is the user's after install. Adjust it in place when needed, but keep the look consistent with the rules below.
+- Find out which way the project uses PawKit: `@pawkit/ui` in package.json → import from `@pawkit/ui`; PawKit files in `components/ui/` → import from `@/components/ui/<name>` and add missing ones with `npx shadcn@latest add @pawkit/<name>`. Don't mix the two in one project.
+- Prefer an existing PawKit component over writing your own.
+- With shadcn the code is the user's: adjust it in place when needed. With npm, customize through props, `className` and the CSS variables (`--pk-accent`, `--pk-radius`).
 - Use token classes (`bg-surface`, `text-fg-2`, `shadow-card`, `ease-spring`...), never raw hex colors or arbitrary grays.
 
 ## Components

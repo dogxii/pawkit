@@ -8,6 +8,7 @@ import { SegmentedControl } from "@/registry/ui/segmented-control";
 import { CodeBlock, InstallCommand } from "../components/code";
 import { getDemo } from "../demos";
 import { describe, getLang, localize, tx } from "../i18n";
+import { toNpm } from "../localize";
 
 export function Stage({
 	children,
@@ -105,12 +106,19 @@ export function ComponentPage() {
 						<Demo />
 					</Stage>
 				) : (
-					<CodeBlock code={localize(demo.code, getLang())} maxHeight={460} />
+					<CodeBlock code={toNpm(localize(demo.code, getLang()))} maxHeight={460} />
 				)}
 			</section>
 
 			<section className="space-y-3">
 				<h2 className="font-semibold text-[17px]">{tx("安装", "Install")}</h2>
+				<InstallCommand command="npm i @pawkit/ui" />
+				<p className="pt-2 text-[13px] text-fg-3">
+					{tx(
+						"想改源码？用 shadcn 把它复制进你的项目：",
+						"Want to edit the source? Copy it into your project with shadcn:",
+					)}
+				</p>
 				<InstallCommand name={entry.name} />
 			</section>
 

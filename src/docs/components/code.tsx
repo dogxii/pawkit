@@ -114,8 +114,17 @@ export function CodeBlock({
 	);
 }
 
-export function InstallCommand({ name, className }: { name: string; className?: string }) {
-	const cmd = `npx shadcn@latest add ${location.origin.includes("localhost") ? "https://ui.dogxi.me" : location.origin}/r/${name}.json`;
+export function InstallCommand({
+	name,
+	command,
+	className,
+}: {
+	name?: string;
+	command?: string;
+	className?: string;
+}) {
+	const origin = location.origin.includes("localhost") ? "https://ui.dogxi.me" : location.origin;
+	const cmd = command ?? `npx shadcn@latest add ${origin}/r/${name}.json`;
 	return (
 		<div
 			className={cn(

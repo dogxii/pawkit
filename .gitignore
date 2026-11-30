@@ -9,3 +9,8 @@ public/llms.txt
 public/docs
 public/llms-full.txt
 public/skill.md
+packages/ui/src
+packages/ui/dist
+packages/ui/styles.css
+packages/ui/LICENSE
+packages/ui/*.tgz

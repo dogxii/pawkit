@@ -1,7 +1,7 @@
 {
 	"name": "pawkit",
 	"private": true,
-	"version": "0.1.0",
+	"version": "0.2.0",
 	"type": "module",
 	"scripts": {
 		"dev": "vite",
@@ -9,7 +9,8 @@
 		"preview": "vite preview",
 		"registry:build": "bun scripts/build-registry.ts",
 		"check": "biome check .",
-		"lint": "biome check --write ."
+		"lint": "biome check --write .",
+		"package:build": "bun scripts/build-package.ts"
 	},
 	"dependencies": {
 		"class-variance-authority": "^0.7.1",

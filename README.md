@@ -6,9 +6,9 @@
 
 Dogxi 的 UI 组件库 · **[ui.dogxi.me](https://ui.dogxi.me)**
 
-安静、柔软、有手感的 React 组件。不是 npm 包：通过 shadcn CLI 把代码复制进你的项目，代码归你。
+安静、柔软、有手感的 React 组件。npm 包直接用，或者用 shadcn 把源码复制进项目。
 
-Quiet, soft, tactile React components. Not an npm package — the shadcn CLI copies the code into your project, and it's yours.
+Quiet, soft, tactile React components. Install from npm, or copy the source in with shadcn.
 
 [English](#english) · 中文
 
@@ -21,17 +21,27 @@ Quiet, soft, tactile React components. Not an npm package — the shadcn CLI cop
 
 ## 安装
 
+需要 React 19 + Tailwind CSS v4。
+
 ```bash
-npx shadcn@latest add https://ui.dogxi.me/r/theme.json    # 设计 token
-npx shadcn@latest add https://ui.dogxi.me/r/switch.json   # 任意组件
+npm i @pawkit/ui
 ```
 
 ```css
 @import "tailwindcss";
-@import "./styles/pawkit.css";
+@import "@pawkit/ui/styles.css";
 ```
 
-需要 React 19 + Tailwind CSS v4。
+```tsx
+import { Button, Switch } from "@pawkit/ui";
+```
+
+想改源码？用 shadcn 复制进项目，代码归你：
+
+```bash
+npx shadcn@latest add https://ui.dogxi.me/r/theme.json    # 设计 token
+npx shadcn@latest add https://ui.dogxi.me/r/switch.json   # 任意组件
+```
 
 ## 组件
 
@@ -58,7 +68,7 @@ npx shadcn@latest add https://ui.dogxi.me/r/switch.json   # 任意组件
 
 PawKit 的设计品味来自我 X 上 175 条收藏，蒸馏成了 [DESIGN.md](./DESIGN.md)：能删就删、用灰阶分层而不是边框、只用一个强调色、动效有重量、尊重指针。
 
-给 Agent 用：把 [`ui.dogxi.me/llms.txt`](https://ui.dogxi.me/llms.txt) 丢给它。
+给 Agent 用：每个组件页都有「复制给 AI」；[`llms.txt`](https://ui.dogxi.me/llms.txt) / [`llms-full.txt`](https://ui.dogxi.me/llms-full.txt)；shadcn MCP + `@pawkit` 命名空间；Claude Code skill 见 [`skills/pawkit`](./skills/pawkit/SKILL.md)。
 
 ## 开发
 
@@ -66,6 +76,7 @@ PawKit 的设计品味来自我 X 上 175 条收藏，蒸馏成了 [DESIGN.md](.
 bun install
 bun dev              # 文档站
 bun run build        # registry → public/r，文档站 → dist
+bun run package:build  # npm 包 → packages/ui/dist
 ```
 
 ```
@@ -75,23 +86,32 @@ src/
   registry/lib/         cn、sounds
   registry/registry.ts  组件清单
   docs/                 文档站 ui.dogxi.me
-scripts/build-registry.ts
+scripts/build-registry.ts   registry、Markdown 文档、llms.txt、skill
+scripts/build-package.ts    npm 包 @pawkit/ui（同一份源码）
 ```
 
 新增组件：写 `src/registry/ui/x.tsx` → 在 `registry.ts` 登记 → 写 `src/docs/demos/x.tsx`。
 
 ## English
 
-PawKit is Dogxi's UI kit: 25 components for React 19 + Tailwind CSS v4, built on Radix, distributed as a shadcn registry. Its taste was distilled from 175 bookmarked UI posts into [DESIGN.md](./DESIGN.md): remove what can be removed, layer with gray instead of borders, one accent color, motion with weight, no slop.
+PawKit is Dogxi's UI kit: 25 components for React 19 + Tailwind CSS v4, built on Radix. Use it from npm or copy the source in with shadcn. Its taste was distilled from 175 bookmarked UI posts into [DESIGN.md](./DESIGN.md): remove what can be removed, layer with gray instead of borders, one accent color, motion with weight, no slop.
 
 ```bash
-npx shadcn@latest add https://ui.dogxi.me/r/theme.json    # design tokens
-npx shadcn@latest add https://ui.dogxi.me/r/pixel-pup.json # or any component
+npm i @pawkit/ui
+```
+
+```css
+@import "tailwindcss";
+@import "@pawkit/ui/styles.css";
 ```
 
 ```tsx
+import { PixelPup } from "@pawkit/ui";
+
 <PixelPup species="cat" palette="midnight" bark="Meow" />
 ```
+
+Prefer owning the code? `npx shadcn@latest add https://ui.dogxi.me/r/pixel-pup.json`
 
 Docs (English / 中文): **[ui.dogxi.me](https://ui.dogxi.me)** · For agents: [`llms.txt`](https://ui.dogxi.me/llms.txt)
 

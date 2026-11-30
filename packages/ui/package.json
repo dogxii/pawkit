@@ -1,0 +1,64 @@
+{
+	"name": "@pawkit/ui",
+	"version": "0.2.0",
+	"description": "Quiet, soft, tactile React components. Tailwind v4 + Radix.",
+	"license": "MIT",
+	"author": "Dogxi",
+	"homepage": "https://ui.dogxi.me",
+	"repository": {
+		"type": "git",
+		"url": "git+https://github.com/dogxii/pawkit.git",
+		"directory": "packages/ui"
+	},
+	"keywords": [
+		"react",
+		"components",
+		"ui",
+		"tailwindcss",
+		"radix-ui",
+		"design-system",
+		"pawkit"
+	],
+	"type": "module",
+	"sideEffects": [
+		"*.css"
+	],
+	"exports": {
+		".": {
+			"types": "./dist/index.d.ts",
+			"default": "./dist/index.js"
+		},
+		"./styles.css": "./styles.css",
+		"./lib/*": {
+			"types": "./dist/lib/*.d.ts",
+			"default": "./dist/lib/*.js"
+		},
+		"./*": {
+			"types": "./dist/ui/*.d.ts",
+			"default": "./dist/ui/*.js"
+		}
+	},
+	"main": "./dist/index.js",
+	"types": "./dist/index.d.ts",
+	"files": [
+		"dist",
+		"styles.css",
+		"README.md",
+		"LICENSE"
+	],
+	"peerDependencies": {
+		"react": ">=19",
+		"react-dom": ">=19"
+	},
+	"dependencies": {
+		"class-variance-authority": "^0.7.1",
+		"clsx": "^2.1.1",
+		"cmdk": "^1.1.1",
+		"lucide-react": "^1.84.0",
+		"radix-ui": "^1.8.1",
+		"tailwind-merge": "^3.7.1"
+	},
+	"publishConfig": {
+		"access": "public"
+	}
+}

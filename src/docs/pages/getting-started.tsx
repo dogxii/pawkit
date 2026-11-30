@@ -11,6 +11,12 @@ const REGISTRIES = `{
   }
 }`;
 
+const USAGE = `import { Switch } from "@pawkit/ui";
+
+export function Settings() {
+  return <Switch defaultChecked aria-label="Wi-Fi" />;
+}`;
+
 const SKILL = `mkdir -p ~/.claude/skills/pawkit
 curl -o ~/.claude/skills/pawkit/SKILL.md https://ui.dogxi.me/skill.md`;
 
@@ -23,48 +29,55 @@ export function GettingStarted() {
 				</h1>
 				<p>
 					{tx(
-						"PawKit 不是一个 npm 包。组件通过 shadcn CLI 直接复制进你的项目 —— 代码归你，想怎么改就怎么改。",
-						"PawKit isn’t an npm package. The shadcn CLI copies components straight into your project — the code is yours to change however you like.",
+						"两种用法：装 npm 包直接 import，升级只要一行；或者用 shadcn 把源码复制进项目，代码归你，想怎么改就怎么改。",
+						"Two ways in: install the npm package and import, upgrades are one line; or copy the source into your project with shadcn and change it however you like.",
 					)}
 				</p>
 			</header>
 
 			<section className="space-y-3">
-				<h2 className="font-semibold text-[17px] text-fg">{tx("准备", "Prerequisites")}</h2>
+				<h2 className="font-semibold text-[17px] text-fg">{tx("安装", "Install")}</h2>
+				<p>{tx("需要 React 19 和 Tailwind CSS v4。", "Needs React 19 and Tailwind CSS v4.")}</p>
+				<InstallCommand command="npm i @pawkit/ui" />
 				<p>
 					{tx(
-						"一个 React + Tailwind CSS v4 项目，并且跑过一次 shadcn 初始化。",
-						"A React + Tailwind CSS v4 project with shadcn initialized once.",
+						"在全局 CSS 里紧跟 Tailwind 引入样式：",
+						"Import the styles right after Tailwind in your global CSS:",
 					)}
 				</p>
-				<CodeBlock lang="bash" code="npx shadcn@latest init" />
+				<CodeBlock lang="css" code={`@import "tailwindcss";\n@import "@pawkit/ui/styles.css";`} />
+				<p>
+					{tx("然后直接用，比如 ", "Then use anything, like ")}
+					<Link to="/docs/switch" className={link}>
+						Switch
+					</Link>
+					{tx(
+						`。目前共有 ${components.length} 个组件。`,
+						`. ${components.length} components so far.`,
+					)}
+				</p>
+				<CodeBlock code={USAGE} />
+				<p>
+					{tx(
+						'深色模式：给 <html> 加 class="dark"。换主题：覆盖 --pk-accent 和 --pk-radius。',
+						'Dark mode: add class="dark" to <html>. Retheme by overriding --pk-accent and --pk-radius.',
+					)}
+				</p>
 			</section>
 
 			<section className="space-y-3">
-				<h2 className="font-semibold text-[17px] text-fg">{tx("主题", "Theme")}</h2>
+				<h2 className="font-semibold text-[17px] text-fg">
+					{tx("想改源码：用 shadcn", "Own the source: shadcn")}
+				</h2>
 				<p>
 					{tx(
-						"先装设计 token，然后在全局 CSS 里紧跟 Tailwind 引入。",
-						"Install the design tokens first, then import them right after Tailwind in your global CSS.",
+						"组件会被复制进 components/ui，变成你自己的代码。先装主题 token，再按需添加：",
+						"Components get copied into components/ui and become your code. Install the theme tokens, then add what you need:",
 					)}
 				</p>
 				<InstallCommand name="theme" />
 				<CodeBlock lang="css" code={`@import "tailwindcss";\n@import "./styles/pawkit.css";`} />
-			</section>
-
-			<section className="space-y-3">
-				<h2 className="font-semibold text-[17px] text-fg">{tx("组件", "Components")}</h2>
-				<p>
-					{tx("需要什么就加什么，比如 ", "Add what you need, like ")}
-					<Link to="/docs/switch" className={link}>
-						Switch
-					</Link>
-					{tx("：", ":")}
-				</p>
 				<InstallCommand name="switch" />
-				<p>
-					{tx(`目前共有 ${components.length} 个组件。`, `${components.length} components so far.`)}
-				</p>
 			</section>
 
 			<section className="space-y-3">
@@ -79,7 +92,9 @@ export function GettingStarted() {
 						" comes in different colors, can be a cat, and barks whatever you like.",
 					)}
 				</p>
-				<InstallCommand name="pixel-pup" />
+				<CodeBlock
+					code={`import { PixelPup } from "@pawkit/ui";\n\n<PixelPup species="cat" palette="midnight" />`}
+				/>
 			</section>
 
 			<section className="space-y-3">

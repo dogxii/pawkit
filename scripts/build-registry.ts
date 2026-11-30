@@ -7,7 +7,7 @@
  */
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { join } from "node:path";
-import { localize } from "../src/docs/localize";
+import { localize, toNpm } from "../src/docs/localize";
 import { type Group, registry } from "../src/registry/registry";
 
 const BASE = process.env.PAWKIT_URL ?? "https://ui.dogxi.me";
@@ -31,16 +31,16 @@ const read = (p: string) => readFile(p, "utf8").catch(() => null);
 const USAGE: Record<string, string> = {
 	theme: `/* src/index.css */
 @import "tailwindcss";
-@import "./styles/pawkit.css";
+@import "@pawkit/ui/styles.css"; /* npm. With shadcn: "./styles/pawkit.css" */
 
 /* Then use the tokens as Tailwind classes: */
 /* bg-bg bg-surface bg-fill bg-raised text-fg text-fg-2 text-fg-3 bg-accent text-accent
    shadow-card shadow-float ease-spring ease-pk rounded-lg rounded-xl rounded-2xl */
 /* Dark mode: add class="dark" on <html>. Retheme by overriding --pk-accent / --pk-radius. */`,
-	utils: `import { cn } from "@/lib/utils";
+	utils: `import { cn } from "@pawkit/ui";
 
 <div className={cn("rounded-xl bg-fill p-3", active && "bg-accent text-white", className)} />`,
-	"pixel-pup": `import { PixelPup } from "@/components/ui/pixel-pup";
+	"pixel-pup": `import { PixelPup, PupSprite } from "@pawkit/ui";
 
 // Render once, near the root. It is fixed-positioned and remembers where it was dropped.
 <PixelPup />
@@ -48,7 +48,6 @@ const USAGE: Record<string, string> = {
 <PixelPup palette={{ body: "#8c95a1", belly: "#fff", ear: "#5e6670", eye: "#111" }} follow />
 
 // Static sprite, e.g. for an avatar or an empty state:
-import { PupSprite } from "@/components/ui/pixel-pup";
 <PupSprite species="dog" palette="shiba" pose="sit" size={4} />
 
 // Want bunnies, accessories, or a no-React embed? See https://pet.dogxi.me`,
@@ -56,6 +55,12 @@ import { PupSprite } from "@/components/ui/pixel-pup";
 
 const install = (name: string) =>
 	[
+		"```bash",
+		"npm i @pawkit/ui",
+		"```",
+		"",
+		"To own and edit the source instead, copy it in with shadcn:",
+		"",
 		"```bash",
 		`npx shadcn@latest add @pawkit/${name}`,
 		`# or, without the @pawkit registry configured:`,
@@ -65,9 +70,26 @@ const install = (name: string) =>
 
 const SETUP = `## Setup
 
-PawKit is a shadcn registry: components are copied into your project as source. Needs React 19 + Tailwind CSS v4.
+Needs React 19 + Tailwind CSS v4. Two ways in; pick one per project.
 
-1. Register the namespace once in \`components.json\`:
+### npm (default)
+
+\`\`\`bash
+npm i @pawkit/ui
+\`\`\`
+
+\`\`\`css
+@import "tailwindcss";
+@import "@pawkit/ui/styles.css";
+\`\`\`
+
+\`\`\`tsx
+import { Button, Switch, toast, Toaster } from "@pawkit/ui";
+\`\`\`
+
+### shadcn (copy the source in, edit freely)
+
+Register the namespace once in \`components.json\`:
 
 \`\`\`json
 {
@@ -77,10 +99,8 @@ PawKit is a shadcn registry: components are copied into your project as source. 
 }
 \`\`\`
 
-2. Install the theme and import it after Tailwind:
-
 \`\`\`bash
-npx shadcn@latest add @pawkit/theme
+npx shadcn@latest add @pawkit/theme @pawkit/button
 \`\`\`
 
 \`\`\`css
@@ -88,7 +108,7 @@ npx shadcn@latest add @pawkit/theme
 @import "./styles/pawkit.css";
 \`\`\`
 
-3. Add components: \`npx shadcn@latest add @pawkit/button @pawkit/list\`. Dependencies come along.
+Components land in \`components/ui/\` and import from \`@/components/ui/<name>\`.
 
 Every component has a Markdown page with usage and full source: \`${BASE}/docs/<name>.md\`.
 `;
@@ -123,7 +143,7 @@ for (const item of registry) {
 
 	// Markdown page for agents.
 	const demo = await read(join(SRC, "docs/demos", `${item.name}.tsx`));
-	const usage = USAGE[item.name] ?? (demo ? rewrite(localize(demo, "en")).trim() : null);
+	const usage = USAGE[item.name] ?? (demo ? toNpm(rewrite(localize(demo, "en"))).trim() : null);
 	const lang = item.type === "registry:style" ? "css" : "tsx";
 	const md = [
 		`# ${item.title}`,
@@ -136,13 +156,15 @@ for (const item of registry) {
 		"",
 		install(item.name),
 		"",
-		item.dependencies?.length ? `npm dependencies: ${item.dependencies.join(", ")}` : "",
+		item.dependencies?.length ? `shadcn also installs: ${item.dependencies.join(", ")}` : "",
 		item.registryDependencies?.length
-			? `Also installs: ${item.registryDependencies.map((d) => `@pawkit/${d}`).join(", ")}`
+			? `and copies in: ${item.registryDependencies.map((d) => `@pawkit/${d}`).join(", ")}`
 			: "",
 		"",
 		usage ? `## Usage\n\n\`\`\`${lang}\n${usage}\n\`\`\`\n` : "",
 		"## Source",
+		"",
+		"Same code as in the npm package; this is what shadcn copies in.",
 		"",
 		...files.map(
 			(f) =>
@@ -216,8 +238,9 @@ ${SETUP}
 ## Working with PawKit
 
 - Before using a component, fetch its page (\`${BASE}/docs/<name>.md\`): it has a usage example and the full source, so you know the real props.
-- Check \`components/ui/\` first; if a component is missing, install it with the CLI rather than writing your own.
-- The code is the user's after install. Adjust it in place when needed, but keep the look consistent with the rules below.
+- Find out which way the project uses PawKit: \`@pawkit/ui\` in package.json → import from \`@pawkit/ui\`; PawKit files in \`components/ui/\` → import from \`@/components/ui/<name>\` and add missing ones with \`npx shadcn@latest add @pawkit/<name>\`. Don't mix the two in one project.
+- Prefer an existing PawKit component over writing your own.
+- With shadcn the code is the user's: adjust it in place when needed. With npm, customize through props, \`className\` and the CSS variables (\`--pk-accent\`, \`--pk-radius\`).
 - Use token classes (\`bg-surface\`, \`text-fg-2\`, \`shadow-card\`, \`ease-spring\`...), never raw hex colors or arbitrary grays.
 
 ## Components

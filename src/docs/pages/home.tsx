@@ -180,7 +180,7 @@ export function Home() {
 					<Button variant="solid" size="lg" asChild>
 						<Link to="/docs">{tx("开始使用", "Get started")}</Link>
 					</Button>
-					<InstallCommand name="button" className="h-11 flex-1" />
+					<InstallCommand command="npm i @pawkit/ui" className="h-11 flex-1" />
 				</div>
 			</section>
 
