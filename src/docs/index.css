@@ -1,0 +1,17 @@
+@import "tailwindcss";
+@import "../styles/pawkit.css";
+
+@source "../";
+
+.shiki,
+.shiki span {
+	background: transparent !important;
+}
+.dark .shiki,
+.dark .shiki span {
+	color: var(--shiki-dark) !important;
+}
+.shiki {
+	font-size: 12.5px;
+	line-height: 1.7;
+}
