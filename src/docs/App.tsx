@@ -32,15 +32,19 @@ function Header() {
 				</Link>
 				<FluidHover key={lang} orientation="horizontal" className="gap-0.5" activeValue={section}>
 					<FluidItem asChild value="intro" active={section === "intro"}>
-						<NavLink to="/docs">{tx("开始使用", "Get started")}</NavLink>
+						<NavLink to="/docs" className="whitespace-nowrap">
+							{tx("开始使用", "Get started")}
+						</NavLink>
 					</FluidItem>
 					<FluidItem asChild value="components" active={section === "components"}>
-						<NavLink to={`/docs/${components[0].name}`}>{tx("组件", "Components")}</NavLink>
+						<NavLink to={`/docs/${components[0].name}`} className="whitespace-nowrap">
+							{tx("组件", "Components")}
+						</NavLink>
 					</FluidItem>
 				</FluidHover>
 				<SearchButton />
 				<Tooltip content="GitHub" side="bottom">
-					<Button variant="ghost" size="icon" asChild>
+					<Button variant="ghost" size="icon" asChild className="hidden sm:inline-flex">
 						<a href="https://github.com/dogxii/pawkit" aria-label="GitHub">
 							<GithubMark />
 						</a>

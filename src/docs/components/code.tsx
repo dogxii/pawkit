@@ -128,7 +128,7 @@ export function InstallCommand({
 	return (
 		<div
 			className={cn(
-				"flex h-10 items-center gap-2 rounded-xl bg-fill/60 pr-1.5 pl-3.5 font-mono text-[12.5px]",
+				"flex h-10 items-center gap-2 rounded-xl bg-fill/60 pr-1.5 pl-3.5 text-left font-mono text-[12.5px]",
 				className,
 			)}
 		>

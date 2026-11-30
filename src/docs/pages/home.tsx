@@ -176,11 +176,11 @@ export function Home() {
 					<wbr />
 					{tx("代码归你。", " You own the code.")}
 				</p>
-				<div className="mt-8 flex w-full max-w-[520px] flex-col items-stretch gap-2.5 sm:flex-row">
+				<div className="mt-8 flex w-full max-w-[320px] flex-col items-stretch gap-2.5 sm:w-auto sm:max-w-none sm:flex-row sm:items-center">
 					<Button variant="solid" size="lg" asChild>
 						<Link to="/docs">{tx("开始使用", "Get started")}</Link>
 					</Button>
-					<InstallCommand command="npm i @pawkit/ui" className="h-11 flex-1" />
+					<InstallCommand command="npm i @pawkit/ui" className="h-11 sm:w-60" />
 				</div>
 			</section>
 
