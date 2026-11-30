@@ -6,6 +6,7 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 :root {
+	color-scheme: light;
 	/* Surfaces — light, airy, layered by small steps of gray, not by borders */
 	--pk-bg: #f5f5f7;
 	--pk-surface: #ffffff;
@@ -66,6 +67,7 @@
 }
 
 .dark {
+	color-scheme: dark;
 	--pk-bg: #111111;
 	--pk-surface: #1a1a1a;
 	--pk-fill: #232323;
@@ -147,6 +149,10 @@
 		font-feature-settings: "cv11", "ss01";
 		-webkit-font-smoothing: antialiased;
 		-moz-osx-font-smoothing: grayscale;
+	}
+	* {
+		scrollbar-width: thin;
+		scrollbar-color: color-mix(in srgb, var(--pk-fg) 18%, transparent) transparent;
 	}
 	::selection {
 		background: var(--pk-accent-soft);

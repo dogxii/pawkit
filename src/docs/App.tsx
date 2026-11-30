@@ -91,7 +91,7 @@ function Sidebar() {
 	const { pathname } = useLocation();
 	const current = pathname.split("/")[2] ?? "";
 	return (
-		<nav className="sticky top-14 hidden h-[calc(100dvh-56px)] w-52 shrink-0 overflow-y-auto py-8 pr-4 md:block">
+		<nav className="sticky top-14 hidden h-[calc(100dvh-56px)] w-52 shrink-0 overflow-y-auto py-8 pr-4 [scrollbar-color:transparent_transparent] hover:[scrollbar-color:color-mix(in_srgb,var(--pk-fg)_18%,transparent)_transparent] md:block">
 			<FluidHover activeValue={current || "intro"}>
 				<FluidItem asChild value="intro" active={!current}>
 					<Link to="/docs">开始使用</Link>
