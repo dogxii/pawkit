@@ -13,6 +13,7 @@ function getHighlighter() {
 		import("shiki/langs/tsx.mjs"),
 		import("shiki/langs/bash.mjs"),
 		import("shiki/langs/css.mjs"),
+		import("shiki/langs/json.mjs"),
 		import("shiki/themes/github-light.mjs"),
 		import("shiki/themes/github-dark-dimmed.mjs"),
 	]).then(
@@ -22,13 +23,14 @@ function getHighlighter() {
 			tsx,
 			bash,
 			css,
+			json,
 			light,
 			dark,
 		]) => {
 			const h = await createHighlighterCore({
 				engine: createJavaScriptRegexEngine(),
 				themes: [light.default, dark.default],
-				langs: [tsx.default, bash.default, css.default],
+				langs: [tsx.default, bash.default, css.default, json.default],
 			});
 			return (code: string, lang: string) =>
 				h.codeToHtml(code, {

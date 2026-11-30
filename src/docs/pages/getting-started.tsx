@@ -5,6 +5,15 @@ import { tx } from "../i18n";
 
 const link = "text-fg underline decoration-fg-3 underline-offset-4";
 
+const REGISTRIES = `{
+  "registries": {
+    "@pawkit": "https://ui.dogxi.me/r/{name}.json"
+  }
+}`;
+
+const SKILL = `mkdir -p ~/.claude/skills/pawkit
+curl -o ~/.claude/skills/pawkit/SKILL.md https://ui.dogxi.me/skill.md`;
+
 export function GettingStarted() {
 	return (
 		<article className="animate-pk-in space-y-10 text-[15px] text-fg-2 leading-relaxed">
@@ -76,13 +85,49 @@ export function GettingStarted() {
 			<section className="space-y-3">
 				<h2 className="font-semibold text-[17px] text-fg">{tx("给 Agent", "For agents")}</h2>
 				<p>
-					{tx("把 ", "Hand ")}
+					{tx(
+						"每个组件页右上角都有「复制给 AI」：安装命令、用法和完整源码，一次粘贴进对话。",
+						"Every component page has “Copy for AI” in the corner: install command, usage and full source, ready to paste.",
+					)}
+				</p>
+				<p>
+					{tx("在 ", "Register ")}
+					<code className="font-mono text-[13px] text-fg">{tx("components.json", "@pawkit")}</code>
+					{tx(" 里注册 ", " in ")}
+					<code className="font-mono text-[13px] text-fg">{tx("@pawkit", "components.json")}</code>
+					{tx(
+						"，之后你和 Agent 都能用短名字安装：",
+						" and both you and your agent can install by short name:",
+					)}
+				</p>
+				<CodeBlock code={REGISTRIES} lang="json" />
+				<CodeBlock code="npx shadcn@latest add @pawkit/button @pawkit/list" lang="bash" />
+				<p>
+					{tx(
+						"再接上 shadcn MCP，Agent 就能直接搜索、查看、安装 PawKit 的组件：",
+						"Add the shadcn MCP server and your agent can search, browse and install PawKit components on its own:",
+					)}
+				</p>
+				<CodeBlock code="npx shadcn@latest mcp init --client claude" lang="bash" />
+				<p>
+					{tx(
+						"用 Claude Code？装上 PawKit skill，它会在写 UI 时自动遵守设计规则：",
+						"Using Claude Code? Install the PawKit skill and it follows the design rules whenever it builds UI:",
+					)}
+				</p>
+				<CodeBlock code={SKILL} lang="bash" />
+				<p>
+					{tx("其他 Agent：", "Any other agent: ")}
 					<a href="/llms.txt" className={link}>
 						/llms.txt
 					</a>
+					{tx(" 是索引，", " is the index, ")}
+					<a href="/llms-full.txt" className={link}>
+						/llms-full.txt
+					</a>
 					{tx(
-						" 丢给你的 Agent。里面有全部组件的安装地址和设计原则，它会知道什么该删、什么该留。",
-						" to your agent. It lists every component’s install URL plus the design rules, so it knows what to cut and what to keep.",
+						" 是全部内容，任何组件页加上 .md 就是它的 Markdown 版。",
+						" has everything, and any component URL + .md gives its Markdown.",
 					)}
 				</p>
 			</section>

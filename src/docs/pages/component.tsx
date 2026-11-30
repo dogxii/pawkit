@@ -1,7 +1,9 @@
-import { ArrowLeft, ArrowRight } from "lucide-react";
+import { ArrowLeft, ArrowRight, ArrowUpRight, Check, Sparkles } from "lucide-react";
 import * as React from "react";
 import { Link, useParams } from "react-router-dom";
 import { components } from "@/registry/registry";
+import { Button } from "@/registry/ui/button";
+import { PupSprite } from "@/registry/ui/pixel-pup";
 import { SegmentedControl } from "@/registry/ui/segmented-control";
 import { CodeBlock, InstallCommand } from "../components/code";
 import { getDemo } from "../demos";
@@ -21,6 +23,49 @@ export function Stage({
 	);
 }
 
+/** Copies the component's Markdown page (install, usage, full source) for pasting into an agent. */
+function CopyForAI({ name }: { name: string }) {
+	const [state, setState] = React.useState<"idle" | "copied">("idle");
+	const copy = async () => {
+		// Write via a promise so Safari keeps the user gesture across the fetch.
+		await navigator.clipboard.write([
+			new ClipboardItem({
+				"text/plain": fetch(`/docs/${name}.md`)
+					.then((r) => r.text())
+					.then((t) => new Blob([t], { type: "text/plain" })),
+			}),
+		]);
+		setState("copied");
+		window.setTimeout(() => setState("idle"), 1600);
+	};
+	return (
+		<Button variant="ghost" size="sm" onClick={copy} className="shrink-0 text-fg-2">
+			{state === "copied" ? <Check className="text-success" /> : <Sparkles />}
+			{state === "copied" ? tx("已复制", "Copied") : tx("复制给 AI", "Copy for AI")}
+		</Button>
+	);
+}
+
+/** The pup grew up and moved out: more species, accessories, one-line embed. */
+function PawPalLink() {
+	return (
+		<a
+			href="https://pet.dogxi.me"
+			className="group flex items-center gap-4 rounded-2xl bg-fill px-4 py-3.5 transition-colors hover:bg-fill-hover"
+		>
+			<PupSprite species="cat" palette="midnight" pose="sit" size={2} />
+			<span className="flex-1 text-[14px] text-fg-2">
+				<span className="font-medium text-fg">PawPal</span>{" "}
+				{tx(
+					"· 小兔、配饰、一行代码放进任何网站。",
+					"· Bunnies, accessories, and a one-line embed for any site.",
+				)}
+			</span>
+			<ArrowUpRight className="size-4 text-fg-3 transition-transform duration-300 ease-spring group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
+		</a>
+	);
+}
+
 export function ComponentPage() {
 	const { name = "" } = useParams();
 	const i = components.findIndex((c) => c.name === name);
@@ -37,7 +82,10 @@ export function ComponentPage() {
 	return (
 		<article key={name} className="animate-pk-in space-y-10">
 			<header className="space-y-2">
-				<h1 className="font-semibold text-[28px] tracking-tight">{entry.title}</h1>
+				<div className="flex items-center justify-between gap-4">
+					<h1 className="font-semibold text-[28px] tracking-tight">{entry.title}</h1>
+					<CopyForAI name={entry.name} />
+				</div>
 				<p className="text-[15px] text-fg-2">{describe(entry)}</p>
 			</header>
 
@@ -65,6 +113,8 @@ export function ComponentPage() {
 				<h2 className="font-semibold text-[17px]">{tx("安装", "Install")}</h2>
 				<InstallCommand name={entry.name} />
 			</section>
+
+			{entry.name === "pixel-pup" && <PawPalLink />}
 
 			{demo.source && (
 				<details className="group space-y-3">

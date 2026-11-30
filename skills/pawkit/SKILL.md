@@ -1,0 +1,106 @@
+---
+name: pawkit
+description: Build React UI with PawKit (https://ui.dogxi.me), Dogxi's quiet, soft, tactile component kit on Tailwind v4 + Radix, installed through the shadcn CLI. Use when the project has PawKit components (styles/pawkit.css, components/ui from ui.dogxi.me) or when the user asks for PawKit or Dogxi-style UI.
+---
+
+# PawKit
+
+## Setup
+
+PawKit is a shadcn registry: components are copied into your project as source. Needs React 19 + Tailwind CSS v4.
+
+1. Register the namespace once in `components.json`:
+
+```json
+{
+  "registries": {
+    "@pawkit": "https://ui.dogxi.me/r/{name}.json"
+  }
+}
+```
+
+2. Install the theme and import it after Tailwind:
+
+```bash
+npx shadcn@latest add @pawkit/theme
+```
+
+```css
+@import "tailwindcss";
+@import "./styles/pawkit.css";
+```
+
+3. Add components: `npx shadcn@latest add @pawkit/button @pawkit/list`. Dependencies come along.
+
+Every component has a Markdown page with usage and full source: `https://ui.dogxi.me/docs/<name>.md`.
+
+## Working with PawKit
+
+- Before using a component, fetch its page (`https://ui.dogxi.me/docs/<name>.md`): it has a usage example and the full source, so you know the real props.
+- Check `components/ui/` first; if a component is missing, install it with the CLI rather than writing your own.
+- The code is the user's after install. Adjust it in place when needed, but keep the look consistent with the rules below.
+- Use token classes (`bg-surface`, `text-fg-2`, `shadow-card`, `ease-spring`...), never raw hex colors or arbitrary grays.
+
+## Components
+
+- [Theme](https://ui.dogxi.me/docs/theme.md) `@pawkit/theme`: Design tokens: grays, a single accent, shadows, radii and a spring curve.
+- [cn](https://ui.dogxi.me/docs/utils.md) `@pawkit/utils`: A tiny helper for merging classNames.
+- [Sounds](https://ui.dogxi.me/docs/sounds.md) `@pawkit/sounds`: UI sounds synthesized live with WebAudio — no audio files. Off by default.
+- [Button](https://ui.dogxi.me/docs/button.md) `@pawkit/button`: A button that gives a little squish when pressed. Its width doesn’t jump while loading.
+- [Switch](https://ui.dogxi.me/docs/switch.md) `@pawkit/switch`: An iOS-style switch. The thumb stretches while you hold it.
+- [Segmented Control](https://ui.dogxi.me/docs/segmented-control.md) `@pawkit/segmented-control`: A white pill glides over to your choice.
+- [Stepper](https://ui.dogxi.me/docs/stepper.md) `@pawkit/stepper`: Digits roll in the direction you press. Hold to repeat, faster and faster.
+- [Slider](https://ui.dogxi.me/docs/slider.md) `@pawkit/slider`: A slightly thicker track; the thumb grows a touch while you drag.
+- [Input](https://ui.dogxi.me/docs/input.md) `@pawkit/input`: A filled, borderless input, plus a search field with a shortcut hint.
+- [Card](https://ui.dogxi.me/docs/card.md) `@pawkit/card`: A quiet surface, layered with a shadow and one step of gray instead of a border.
+- [List](https://ui.dogxi.me/docs/list.md) `@pawkit/list`: A grouped list like iOS Settings. Separators start after the icon.
+- [Tooltip](https://ui.dogxi.me/docs/tooltip.md) `@pawkit/tooltip`: Waits the first time, then shows instantly — like a native toolbar.
+- [Fluid Hover](https://ui.dogxi.me/docs/fluid-hover.md) `@pawkit/fluid-hover`: One highlight glides with the pointer instead of flickering between items.
+- [Dropzone](https://ui.dogxi.me/docs/dropzone.md) `@pawkit/dropzone`: Upload progress isn’t a bar — the photo sharpens from top to bottom.
+- [Toast](https://ui.dogxi.me/docs/toast.md) `@pawkit/toast`: Notifications stacked at the bottom. Hover to fan them out.
+- [Tuner](https://ui.dogxi.me/docs/tuner.md) `@pawkit/tuner`: A live tweak panel. Drag numbers to scrub; hold Shift for ×10.
+- [Kbd](https://ui.dogxi.me/docs/kbd.md) `@pawkit/kbd`: A keyboard key hint.
+- [Pixel Pup](https://ui.dogxi.me/docs/pixel-pup.md) `@pawkit/pixel-pup`: A pixel pup (or cat) that sits quietly in the corner. It wags when you come close and dozes off when ignored. Pet it, drag it, recolor it.
+- [Juicy Button](https://ui.dogxi.me/docs/juicy-button.md) `@pawkit/juicy-button`: A juicy game-UI button: thick edge, highlight, lifts on hover, sinks all the way when pressed.
+- [Tabs](https://ui.dogxi.me/docs/tabs.md) `@pawkit/tabs`: The indicator slides to the active tab. Underline or pill style.
+- [Avatar](https://ui.dogxi.me/docs/avatar.md) `@pawkit/avatar`: Falls back to tinted initials (the last character for Chinese names). Stacks into a group.
+- [Empty State](https://ui.dogxi.me/docs/empty-state.md) `@pawkit/empty-state`: Empty-state art is a tiny wireframe of the real UI, not clip art.
+- [Popover](https://ui.dogxi.me/docs/popover.md) `@pawkit/popover`: A floating panel that grows out of its trigger.
+- [Menu](https://ui.dogxi.me/docs/menu.md) `@pawkit/menu`: A dropdown menu with shortcuts, checkmarks and submenus. Grouped by space, not heavy lines.
+- [Dialog](https://ui.dogxi.me/docs/dialog.md) `@pawkit/dialog`: A dialog that springs in over a softly blurred backdrop.
+- [Sheet](https://ui.dogxi.me/docs/sheet.md) `@pawkit/sheet`: A panel that slides in from the right, or rises from the bottom like iOS.
+- [Command](https://ui.dogxi.me/docs/command.md) `@pawkit/command`: A ⌘K command palette. Try pressing ⌘K on this site.
+
+## Rules
+
+1. **If it can be removed, remove it.** Every screen, every component, every frame.
+2. **Cut taglines, helper text and secondary labels.** If a screen needs them to make sense, fix the layout.
+3. **Good design is mostly typography and spacing.** If something feels off, check spacing first.
+4. **Layer with gray, not lines.** Surfaces differ by small steps of gray and a soft shadow. No bordered containers. Hairlines only as inset list separators.
+5. **One accent.** `--pk-accent` (blue) for the single primary action and selection. Green only for "on/success", red only for destructive. Everything else is gray.
+6. **No slop.** No tag pills everywhere, no italic serif headlines, no negative-kerned display type, no dividers between sections, no section numbering, no gradient soup, no multiple opacities of the same color.
+7. **Motion has weight.** Things that move use the spring (`--pk-spring`); things that fade use `--pk-ease`. Press = scale to 0.97. Nothing animates longer than 400ms. Respect `prefers-reduced-motion`.
+8. **Respect the cursor.** Highlights glide between items (Fluid Hover). Tooltips wait once, then show at once. Numbers scrub.
+9. **Show, don't bar.** Progress reveals the real thing (the photo sharpening), not just a bar.
+10. **One little delight per surface.** A pixel pup, a bark, a rolling digit. Never more than one.
+11. **Quiet by default.** Sounds are off until the user turns them on. The pup rests; it only reacts when you come close.
+
+## Tokens
+
+| Token | Light | Dark |
+| --- | --- | --- |
+| `bg` page | `#f5f5f7` | `#111111` |
+| `surface` cards | `#ffffff` | `#1a1a1a` |
+| `fill` inputs, tiles | `#ececef` | `#232323` |
+| `fill-hover` | `#e3e3e7` | `#2b2b2b` |
+| `fg` / `fg-2` / `fg-3` | `#111113` / `#6e6e73` / `#a1a1a6` | `#eeeeee` / `#a3a3a3` / `#6b6b6b` |
+| `accent` | `#0a7cff` | `#2b8fff` |
+
+- Type: Inter (+ PingFang SC). 13px secondary, 14px body, 15px card titles, 20px+ titles (semibold, normal tracking).
+- Radius: base 12px → sm 6, md 9, lg 12, xl 18, 2xl 24. Nested radius = outer − padding.
+- Shadows: `shadow-card` for resting surfaces, `shadow-float` for popovers/panels, `shadow-thumb` for knobs.
+- Sizes: controls 28 / 36 / 44px tall. List rows ≥ 44px.
+
+## Tailwind classes
+
+`bg-bg bg-surface bg-fill bg-raised text-fg text-fg-2 text-fg-3 bg-accent text-accent bg-accent-soft shadow-card shadow-float ease-spring ease-pk rounded-lg rounded-xl rounded-2xl`

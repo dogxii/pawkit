@@ -6,3 +6,6 @@ public/llms.txt
 *.tsbuildinfo
 .vercel
 .env*
+public/docs
+public/llms-full.txt
+public/skill.md
