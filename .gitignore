@@ -4,3 +4,5 @@ public/r
 .DS_Store
 public/llms.txt
 *.tsbuildinfo
+.vercel
+.env*
