@@ -1,19 +1,20 @@
 import { Calendar, Heart, Mail, MapPin, Moon, Wallet } from "lucide-react";
 import { ListIcon, ListItem, ListSection } from "@/registry/ui/list";
 import { Switch } from "@/registry/ui/switch";
+import { tx } from "../i18n";
 
 export default function ListDemo() {
 	return (
 		<div className="w-80 space-y-5">
-			<ListSection title="账户">
+			<ListSection title={tx("账户", "Account")}>
 				<ListItem
 					icon={
 						<ListIcon color="#0a7cff">
 							<Mail />
 						</ListIcon>
 					}
-					title="邮箱"
-					value="已连接"
+					title={tx("邮箱", "Mail")}
+					value={tx("已连接", "Connected")}
 				/>
 				<ListItem
 					icon={
@@ -21,8 +22,8 @@ export default function ListDemo() {
 							<Calendar />
 						</ListIcon>
 					}
-					title="日历"
-					value="已连接"
+					title={tx("日历", "Calendar")}
+					value={tx("已连接", "Connected")}
 				/>
 				<ListItem
 					icon={
@@ -30,8 +31,8 @@ export default function ListDemo() {
 							<Wallet />
 						</ListIcon>
 					}
-					title="钱包"
-					value="即将推出"
+					title={tx("钱包", "Wallet")}
+					value={tx("即将推出", "Coming soon")}
 				/>
 			</ListSection>
 			<ListSection>
@@ -41,8 +42,8 @@ export default function ListDemo() {
 							<Moon />
 						</ListIcon>
 					}
-					title="深色模式"
-					accessory={<Switch defaultChecked aria-label="深色模式" />}
+					title={tx("深色模式", "Dark mode")}
+					accessory={<Switch defaultChecked aria-label={tx("深色模式", "Dark mode")} />}
 				/>
 				<ListItem
 					icon={
@@ -50,8 +51,8 @@ export default function ListDemo() {
 							<Heart />
 						</ListIcon>
 					}
-					title="健康"
-					value="已连接"
+					title={tx("健康", "Health")}
+					value={tx("已连接", "Connected")}
 				/>
 				<ListItem
 					icon={
@@ -59,8 +60,8 @@ export default function ListDemo() {
 							<MapPin />
 						</ListIcon>
 					}
-					title="定位"
-					value="精确"
+					title={tx("定位", "Location")}
+					value={tx("精确", "Precise")}
 				/>
 			</ListSection>
 		</div>

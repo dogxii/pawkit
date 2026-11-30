@@ -9,6 +9,7 @@ import {
 	SheetTrigger,
 } from "@/registry/ui/sheet";
 import { Switch } from "@/registry/ui/switch";
+import { tx } from "../i18n";
 
 function Settings() {
 	return (
@@ -19,8 +20,8 @@ function Settings() {
 						<Bell />
 					</ListIcon>
 				}
-				title="通知"
-				accessory={<Switch defaultChecked aria-label="通知" />}
+				title={tx("通知", "Notifications")}
+				accessory={<Switch defaultChecked aria-label={tx("通知", "Notifications")} />}
 			/>
 			<ListItem
 				icon={
@@ -28,8 +29,8 @@ function Settings() {
 						<Moon />
 					</ListIcon>
 				}
-				title="勿扰模式"
-				accessory={<Switch aria-label="勿扰模式" />}
+				title={tx("勿扰模式", "Do Not Disturb")}
+				accessory={<Switch aria-label={tx("勿扰模式", "Do Not Disturb")} />}
 			/>
 			<ListItem
 				icon={
@@ -37,8 +38,8 @@ function Settings() {
 						<Volume2 />
 					</ListIcon>
 				}
-				title="声音"
-				value="安静"
+				title={tx("声音", "Sounds")}
+				value={tx("安静", "Quiet")}
 			/>
 		</ListSection>
 	);
@@ -49,23 +50,27 @@ export default function SheetDemo() {
 		<div className="flex gap-2">
 			<Sheet>
 				<SheetTrigger asChild>
-					<Button variant="surface">右侧</Button>
+					<Button variant="surface">{tx("右侧", "Right")}</Button>
 				</SheetTrigger>
 				<SheetContent>
-					<SheetTitle className="font-semibold text-[17px]">设置</SheetTitle>
+					<SheetTitle className="font-semibold text-[17px]">{tx("设置", "Settings")}</SheetTitle>
 					<SheetDescription className="mt-1 mb-5 text-[13px] text-fg-2">
-						改动会立即生效。
+						{tx("改动会立即生效。", "Changes apply right away.")}
 					</SheetDescription>
 					<Settings />
 				</SheetContent>
 			</Sheet>
 			<Sheet>
 				<SheetTrigger asChild>
-					<Button variant="surface">底部</Button>
+					<Button variant="surface">{tx("底部", "Bottom")}</Button>
 				</SheetTrigger>
 				<SheetContent side="bottom" className="bg-bg">
-					<SheetTitle className="mb-4 text-center font-semibold text-[17px]">设置</SheetTitle>
-					<SheetDescription className="sr-only">快捷设置</SheetDescription>
+					<SheetTitle className="mb-4 text-center font-semibold text-[17px]">
+						{tx("设置", "Settings")}
+					</SheetTitle>
+					<SheetDescription className="sr-only">
+						{tx("快捷设置", "Quick settings")}
+					</SheetDescription>
 					<Settings />
 				</SheetContent>
 			</Sheet>

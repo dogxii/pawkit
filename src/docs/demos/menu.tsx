@@ -12,40 +12,41 @@ import {
 	MenuSubTrigger,
 	MenuTrigger,
 } from "@/registry/ui/menu";
+import { tx } from "../i18n";
 
 export default function MenuDemo() {
 	const [pinned, setPinned] = React.useState(true);
 	return (
 		<Menu>
 			<MenuTrigger asChild>
-				<Button variant="surface" size="icon" aria-label="更多">
+				<Button variant="surface" size="icon" aria-label={tx("更多", "More")}>
 					<Ellipsis />
 				</Button>
 			</MenuTrigger>
 			<MenuContent align="end">
 				<MenuItem shortcut="⌘E">
-					<Pencil /> 编辑
+					<Pencil /> {tx("编辑", "Edit")}
 				</MenuItem>
 				<MenuItem shortcut="⌘D">
-					<Copy /> 复制
+					<Copy /> {tx("复制", "Duplicate")}
 				</MenuItem>
 				<MenuSub>
 					<MenuSubTrigger>
-						<Share /> 分享
+						<Share /> {tx("分享", "Share")}
 					</MenuSubTrigger>
 					<MenuSubContent>
 						<MenuItem>
-							<Link /> 复制链接
+							<Link /> {tx("复制链接", "Copy link")}
 						</MenuItem>
-						<MenuItem>发到 X</MenuItem>
+						<MenuItem>{tx("发到 X", "Post to X")}</MenuItem>
 					</MenuSubContent>
 				</MenuSub>
 				<MenuCheckboxItem checked={pinned} onCheckedChange={setPinned}>
-					置顶
+					{tx("置顶", "Pin")}
 				</MenuCheckboxItem>
 				<MenuSeparator />
 				<MenuItem destructive shortcut="⌫">
-					<Trash2 /> 删除
+					<Trash2 /> {tx("删除", "Delete")}
 				</MenuItem>
 			</MenuContent>
 		</Menu>

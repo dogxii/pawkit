@@ -1,17 +1,17 @@
 import { Archive, File, Inbox, Send, Trash2 } from "lucide-react";
 import * as React from "react";
 import { FluidHover, FluidItem } from "@/registry/ui/fluid-hover";
-
-const items = [
-	{ icon: Inbox, label: "收件箱" },
-	{ icon: File, label: "草稿" },
-	{ icon: Send, label: "已发送" },
-	{ icon: Archive, label: "归档" },
-	{ icon: Trash2, label: "废纸篓" },
-];
+import { tx } from "../i18n";
 
 export default function FluidHoverDemo() {
-	const [active, setActive] = React.useState("收件箱");
+	const items = [
+		{ icon: Inbox, label: tx("收件箱", "Inbox") },
+		{ icon: File, label: tx("草稿", "Drafts") },
+		{ icon: Send, label: tx("已发送", "Sent") },
+		{ icon: Archive, label: tx("归档", "Archive") },
+		{ icon: Trash2, label: tx("废纸篓", "Trash") },
+	];
+	const [active, setActive] = React.useState(items[0].label);
 	return (
 		<FluidHover activeValue={active} className="w-48">
 			{items.map(({ icon: Icon, label }) => (

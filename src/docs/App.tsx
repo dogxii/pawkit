@@ -12,12 +12,14 @@ import { GithubMark, PawMark } from "./components/logo";
 import { PaletteContext, SitePalette } from "./components/palette";
 import { PupContext, usePupSettingsState } from "./components/pup";
 import { setDark, useDark } from "./components/theme";
+import { groupName, setLang, tx, useLang } from "./i18n";
 import { ComponentPage } from "./pages/component";
 import { GettingStarted } from "./pages/getting-started";
 import { Home } from "./pages/home";
 
 function Header() {
 	const dark = useDark();
+	const lang = useLang();
 	const { pathname } = useLocation();
 	const section =
 		pathname === "/docs" ? "intro" : pathname.startsWith("/docs/") ? "components" : undefined;
@@ -28,12 +30,12 @@ function Header() {
 					<PawMark className="size-5" />
 					PawKit
 				</Link>
-				<FluidHover orientation="horizontal" className="gap-0.5" activeValue={section}>
+				<FluidHover key={lang} orientation="horizontal" className="gap-0.5" activeValue={section}>
 					<FluidItem asChild value="intro" active={section === "intro"}>
-						<NavLink to="/docs">开始使用</NavLink>
+						<NavLink to="/docs">{tx("开始使用", "Get started")}</NavLink>
 					</FluidItem>
 					<FluidItem asChild value="components" active={section === "components"}>
-						<NavLink to={`/docs/${components[0].name}`}>组件</NavLink>
+						<NavLink to={`/docs/${components[0].name}`}>{tx("组件", "Components")}</NavLink>
 					</FluidItem>
 				</FluidHover>
 				<SearchButton />
@@ -44,8 +46,24 @@ function Header() {
 						</a>
 					</Button>
 				</Tooltip>
-				<Tooltip content={dark ? "浅色" : "深色"} side="bottom">
-					<Button variant="ghost" size="icon" onClick={() => setDark(!dark)} aria-label="切换主题">
+				<Tooltip content={lang === "zh" ? "English" : "中文"} side="bottom">
+					<Button
+						variant="ghost"
+						size="icon"
+						onClick={() => setLang(lang === "zh" ? "en" : "zh")}
+						aria-label={lang === "zh" ? "Switch to English" : "切换到中文"}
+						className="font-medium text-[13px]"
+					>
+						{lang === "zh" ? "EN" : "中"}
+					</Button>
+				</Tooltip>
+				<Tooltip content={dark ? tx("浅色", "Light") : tx("深色", "Dark")} side="bottom">
+					<Button
+						variant="ghost"
+						size="icon"
+						onClick={() => setDark(!dark)}
+						aria-label={tx("切换主题", "Toggle theme")}
+					>
 						<span className="relative size-4">
 							<Sun
 								className={`absolute inset-0 transition-[rotate,scale,opacity] duration-400 ease-spring ${dark ? "" : "-rotate-90 scale-50 opacity-0"}`}
@@ -71,13 +89,13 @@ function SearchButton() {
 				className="mx-2 hidden h-8 w-44 items-center gap-2 rounded-lg bg-fill px-2.5 text-[13px] text-fg-3 transition-colors hover:bg-fill-hover sm:flex"
 			>
 				<Search className="size-3.5" />
-				搜索
+				{tx("搜索", "Search")}
 				<Kbd className="ml-auto bg-surface">⌘K</Kbd>
 			</button>
 			<Button
 				variant="ghost"
 				size="icon"
-				aria-label="搜索"
+				aria-label={tx("搜索", "Search")}
 				onClick={() => open(true)}
 				className="sm:hidden"
 			>
@@ -94,12 +112,12 @@ function Sidebar() {
 		<nav className="sticky top-14 hidden h-[calc(100dvh-56px)] w-52 shrink-0 overflow-y-auto py-8 pr-4 [scrollbar-color:transparent_transparent] hover:[scrollbar-color:color-mix(in_srgb,var(--pk-fg)_18%,transparent)_transparent] md:block">
 			<FluidHover activeValue={current || "intro"}>
 				<FluidItem asChild value="intro" active={!current}>
-					<Link to="/docs">开始使用</Link>
+					<Link to="/docs">{tx("开始使用", "Get started")}</Link>
 				</FluidItem>
 			</FluidHover>
 			{GROUPS.map((g) => (
 				<div key={g}>
-					<p className="mt-6 mb-1.5 px-2.5 text-[12px] text-fg-3">{g}</p>
+					<p className="mt-6 mb-1.5 px-2.5 text-[12px] text-fg-3">{groupName(g)}</p>
 					<FluidHover activeValue={current}>
 						{components
 							.filter((c) => c.group === g)
@@ -131,7 +149,7 @@ function MobileNav() {
 		>
 			<FluidHover orientation="horizontal" activeValue={current} className="w-max gap-0.5">
 				<FluidItem asChild value="intro" active={current === "intro"}>
-					<Link to="/docs">开始使用</Link>
+					<Link to="/docs">{tx("开始使用", "Get started")}</Link>
 				</FluidItem>
 				{components.map((c) => (
 					<FluidItem asChild key={c.name} value={c.name} active={current === c.name}>
@@ -159,9 +177,11 @@ function NotFound() {
 	return (
 		<main className="flex min-h-[70dvh] flex-col items-center justify-center gap-5 text-center">
 			<p className="font-semibold text-[56px] tracking-tight">404</p>
-			<p className="text-fg-2">小狗也没找到这一页。</p>
+			<p className="text-fg-2">
+				{tx("小狗也没找到这一页。", "Even the pup couldn’t find this page.")}
+			</p>
 			<Button variant="solid" asChild>
-				<Link to="/">回到首页</Link>
+				<Link to="/">{tx("回到首页", "Back home")}</Link>
 			</Button>
 		</main>
 	);
@@ -169,14 +189,16 @@ function NotFound() {
 
 function ScrollToTop() {
 	const { pathname } = useLocation();
+	const lang = useLang();
+	// biome-ignore lint/correctness/useExhaustiveDependencies: retitle on language change
 	React.useEffect(() => {
 		const c = components.find((x) => pathname === `/docs/${x.name}`);
 		document.title = c
 			? `${c.title} — PawKit`
 			: pathname === "/docs"
-				? "开始使用 — PawKit"
-				: "PawKit — Dogxi 的 UI 组件库";
-	}, [pathname]);
+				? tx("开始使用 — PawKit", "Get started — PawKit")
+				: tx("PawKit — Dogxi 的 UI 组件库", "PawKit — Dogxi’s UI kit");
+	}, [pathname, lang]);
 	// biome-ignore lint/correctness/useExhaustiveDependencies: scroll on route change
 	React.useEffect(() => {
 		window.scrollTo(0, 0);
@@ -185,6 +207,7 @@ function ScrollToTop() {
 }
 
 export function App() {
+	const lang = useLang();
 	const pup = usePupSettingsState();
 	const [p] = pup;
 	const [paletteOpen, setPaletteOpen] = React.useState(false);
@@ -194,7 +217,7 @@ export function App() {
 				<TooltipProvider>
 					<ScrollToTop />
 					<Header />
-					<Routes>
+					<Routes key={lang}>
 						<Route path="/" element={<Home />} />
 						<Route
 							path="/docs"
@@ -221,7 +244,7 @@ export function App() {
 						follow={p.follow}
 						species={p.species}
 						palette={p.palette}
-						bark={p.bark || undefined}
+						bark={p.bark || (lang === "en" ? (p.species === "cat" ? "Meow~" : "Woof!") : undefined)}
 					/>
 				</TooltipProvider>
 			</PaletteContext.Provider>

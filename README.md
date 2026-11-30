@@ -8,6 +8,10 @@ Dogxi 的 UI 组件库 · **[ui.dogxi.me](https://ui.dogxi.me)**
 
 安静、柔软、有手感的 React 组件。不是 npm 包：通过 shadcn CLI 把代码复制进你的项目，代码归你。
 
+Quiet, soft, tactile React components. Not an npm package — the shadcn CLI copies the code into your project, and it's yours.
+
+[English](#english) · 中文
+
 </div>
 
 <picture>
@@ -75,6 +79,21 @@ scripts/build-registry.ts
 ```
 
 新增组件：写 `src/registry/ui/x.tsx` → 在 `registry.ts` 登记 → 写 `src/docs/demos/x.tsx`。
+
+## English
+
+PawKit is Dogxi's UI kit: 25 components for React 19 + Tailwind CSS v4, built on Radix, distributed as a shadcn registry. Its taste was distilled from 175 bookmarked UI posts into [DESIGN.md](./DESIGN.md): remove what can be removed, layer with gray instead of borders, one accent color, motion with weight, no slop.
+
+```bash
+npx shadcn@latest add https://ui.dogxi.me/r/theme.json    # design tokens
+npx shadcn@latest add https://ui.dogxi.me/r/pixel-pup.json # or any component
+```
+
+```tsx
+<PixelPup species="cat" palette="midnight" bark="Meow" />
+```
+
+Docs (English / 中文): **[ui.dogxi.me](https://ui.dogxi.me)** · For agents: [`llms.txt`](https://ui.dogxi.me/llms.txt)
 
 ## License
 

@@ -3,6 +3,7 @@ import * as React from "react";
 import { cn } from "@/registry/lib/utils";
 import { Button } from "@/registry/ui/button";
 import { Tooltip } from "@/registry/ui/tooltip";
+import { tx } from "../i18n";
 
 let highlighter: Promise<(code: string, lang: string) => string> | null = null;
 function getHighlighter() {
@@ -53,7 +54,7 @@ export function useCopy() {
 export function CopyButton({ text, className }: { text: string; className?: string }) {
 	const { copied, copy } = useCopy();
 	return (
-		<Tooltip content={copied ? "已复制" : "复制"}>
+		<Tooltip content={copied ? tx("已复制", "Copied") : tx("复制", "Copy")}>
 			<Button variant="ghost" size="icon-sm" className={className} onClick={() => copy(text)}>
 				<span className="relative size-3.5">
 					<Copy

@@ -10,17 +10,17 @@ import {
 import { SegmentedControl } from "@/registry/ui/segmented-control";
 import { Tuner, TunerColor, TunerSection, TunerToggle } from "@/registry/ui/tuner";
 import { PupContext } from "../components/pup";
-
-const NAMES: Record<PupPaletteName, string> = {
-	shiba: "柴犬",
-	cream: "奶油",
-	cocoa: "可可",
-	husky: "哈士奇",
-	midnight: "午夜",
-	ginger: "橘子",
-};
+import { tx } from "../i18n";
 
 export default function PixelPupDemo() {
+	const NAMES: Record<PupPaletteName, string> = {
+		shiba: tx("柴犬", "Shiba"),
+		cream: tx("奶油", "Cream"),
+		cocoa: tx("可可", "Cocoa"),
+		husky: tx("哈士奇", "Husky"),
+		midnight: tx("午夜", "Midnight"),
+		ginger: tx("橘子", "Ginger"),
+	};
 	const [pup, patch, reset] = React.useContext(PupContext);
 	const colors: PupPalette =
 		typeof pup.palette === "string" ? PUP_PALETTES[pup.palette] : pup.palette;
@@ -36,13 +36,16 @@ export default function PixelPupDemo() {
 					<PupSprite species={pup.species} palette={pup.palette} pose="sleep" size={6} />
 				</div>
 				<p className="max-w-64 text-center text-[13px] text-fg-3 leading-relaxed">
-					在这里改，右下角那只会跟着变。靠近它、点它，或者把它拖走。
+					{tx(
+						"在这里改，右下角那只会跟着变。靠近它、点它，或者把它拖走。",
+						"Change it here and the one in the corner follows. Come close, pet it, or drag it away.",
+					)}
 				</p>
 			</div>
 
-			<Tuner title="定制" onReset={reset}>
+			<Tuner title={tx("定制", "Customize")} onReset={reset}>
 				<SegmentedControl
-					aria-label="物种"
+					aria-label={tx("物种", "Species")}
 					size="sm"
 					className="w-full [&>button]:flex-1"
 					value={pup.species}
@@ -50,8 +53,8 @@ export default function PixelPupDemo() {
 						patch({ species, palette: species === "cat" ? "ginger" : "shiba" })
 					}
 					options={[
-						{ value: "dog", label: "小狗" },
-						{ value: "cat", label: "小猫" },
+						{ value: "dog", label: tx("小狗", "Dog") },
+						{ value: "cat", label: tx("小猫", "Cat") },
 					]}
 				/>
 				<div className="grid grid-cols-6 gap-1.5">
@@ -78,28 +81,32 @@ export default function PixelPupDemo() {
 						);
 					})}
 				</div>
-				<TunerSection title="颜色">
-					<TunerColor label="身体" value={colors.body} onChange={setColor("body")} />
-					<TunerColor label="肚子" value={colors.belly} onChange={setColor("belly")} />
-					<TunerColor label="耳朵" value={colors.ear} onChange={setColor("ear")} />
-					<TunerColor label="眼睛" value={colors.eye} onChange={setColor("eye")} />
+				<TunerSection title={tx("颜色", "Colors")}>
+					<TunerColor label={tx("身体", "Body")} value={colors.body} onChange={setColor("body")} />
+					<TunerColor
+						label={tx("肚子", "Belly")}
+						value={colors.belly}
+						onChange={setColor("belly")}
+					/>
+					<TunerColor label={tx("耳朵", "Ears")} value={colors.ear} onChange={setColor("ear")} />
+					<TunerColor label={tx("眼睛", "Eyes")} value={colors.eye} onChange={setColor("eye")} />
 				</TunerSection>
-				<TunerSection title="行为">
+				<TunerSection title={tx("行为", "Behavior")}>
 					<div className="col-span-2 flex h-[52px] flex-col justify-between rounded-[10px] bg-fill px-2.5 py-2">
 						<label htmlFor="pk-bark" className="text-fg-3">
-							叫声
+							{tx("叫声", "Bark")}
 						</label>
 						<Input
 							id="pk-bark"
 							value={pup.bark}
 							maxLength={8}
-							placeholder={pup.species === "cat" ? "喵~" : "汪!"}
+							placeholder={pup.species === "cat" ? tx("喵~", "Meow~") : tx("汪!", "Woof!")}
 							onChange={(e) => patch({ bark: e.target.value })}
 							className="h-auto rounded-none bg-transparent p-0 font-medium text-[13px] hover:bg-transparent focus-visible:bg-transparent focus-visible:shadow-none"
 						/>
 					</div>
 					<TunerToggle
-						label="跟着鼠标"
+						label={tx("跟着鼠标", "Follow cursor")}
 						value={pup.follow}
 						onChange={(follow) => patch({ follow })}
 						wide
@@ -112,5 +119,5 @@ export default function PixelPupDemo() {
 
 // Usage:
 // <PixelPup />
-// <PixelPup species="cat" palette="midnight" bark="喵" />
+// <PixelPup species="cat" palette="midnight" bark={tx("喵", "Meow")} />
 // <PixelPup palette={{ body: "#8c95a1", belly: "#fff", ear: "#5e6670", eye: "#111" }} follow />

@@ -1,11 +1,12 @@
 import { Input, SearchField } from "@/registry/ui/input";
 import { Kbd } from "@/registry/ui/kbd";
+import { tx } from "../i18n";
 
 export default function InputDemo() {
 	return (
 		<div className="w-72 space-y-2.5">
-			<SearchField placeholder="搜索" trailing={<Kbd>⌘K</Kbd>} />
-			<Input placeholder="你的名字" />
+			<SearchField placeholder={tx("搜索", "Search")} trailing={<Kbd>⌘K</Kbd>} />
+			<Input placeholder={tx("你的名字", "Your name")} />
 		</div>
 	);
 }

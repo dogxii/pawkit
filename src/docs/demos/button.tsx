@@ -1,6 +1,7 @@
 import { ArrowUp, Plus } from "lucide-react";
 import * as React from "react";
 import { Button } from "@/registry/ui/button";
+import { tx } from "../i18n";
 
 export default function ButtonDemo() {
 	const [loading, setLoading] = React.useState(false);
@@ -14,13 +15,13 @@ export default function ButtonDemo() {
 					setTimeout(() => setLoading(false), 1600);
 				}}
 			>
-				发布
+				{tx("发布", "Publish")}
 			</Button>
-			<Button>草稿</Button>
+			<Button>{tx("草稿", "Draft")}</Button>
 			<Button variant="surface">
-				<Plus /> 新建
+				<Plus /> {tx("新建", "New")}
 			</Button>
-			<Button variant="ghost">取消</Button>
+			<Button variant="ghost">{tx("取消", "Cancel")}</Button>
 			<Button variant="solid" size="icon" aria-label="Send">
 				<ArrowUp />
 			</Button>

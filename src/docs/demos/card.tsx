@@ -1,5 +1,6 @@
 import { Button } from "@/registry/ui/button";
 import { Card, CardDescription, CardTitle } from "@/registry/ui/card";
+import { tx } from "../i18n";
 
 export default function CardDemo() {
 	return (
@@ -10,7 +11,7 @@ export default function CardDemo() {
 			</div>
 			<div className="h-28 rounded-xl bg-gradient-to-b from-[#ffb36b] via-[#f47c6c] to-[#5b4fa8]" />
 			<Button variant="solid" className="w-full">
-				播放
+				{tx("播放", "Play")}
 			</Button>
 		</Card>
 	);

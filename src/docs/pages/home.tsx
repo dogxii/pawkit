@@ -26,6 +26,7 @@ import ListDemo from "../demos/list";
 import MenuDemo from "../demos/menu";
 import PopoverDemo from "../demos/popover";
 import TooltipDemo from "../demos/tooltip";
+import { tx } from "../i18n";
 
 function Cell({
 	to,
@@ -76,22 +77,22 @@ function ThemeTuner() {
 		[],
 	);
 	return (
-		<Tuner title="主题" onReset={() => setT(DEFAULTS)}>
+		<Tuner title={tx("主题", "Theme")} onReset={() => setT(DEFAULTS)}>
 			<TunerSection>
 				<TunerColor
-					label="强调色"
+					label={tx("强调色", "Accent")}
 					value={t.accent}
 					onChange={(accent) => setT((v) => ({ ...v, accent }))}
 				/>
 				<TunerNumber
-					label="圆角"
+					label={tx("圆角", "Radius")}
 					value={t.radius}
 					min={0}
 					max={20}
 					unit="px"
 					onChange={(radius) => setT((v) => ({ ...v, radius }))}
 				/>
-				<TunerToggle label="深色" value={dark} onChange={setDark} wide />
+				<TunerToggle label={tx("深色", "Dark")} value={dark} onChange={setDark} wide />
 			</TunerSection>
 		</Tuner>
 	);
@@ -117,9 +118,9 @@ function TabsAvatar() {
 		<div className="flex flex-col items-center gap-8">
 			<Tabs defaultValue="all">
 				<TabsList variant="pill">
-					<TabsTrigger value="all">全部</TabsTrigger>
-					<TabsTrigger value="unread">未读</TabsTrigger>
-					<TabsTrigger value="starred">星标</TabsTrigger>
+					<TabsTrigger value="all">{tx("全部", "All")}</TabsTrigger>
+					<TabsTrigger value="unread">{tx("未读", "Unread")}</TabsTrigger>
+					<TabsTrigger value="starred">{tx("星标", "Starred")}</TabsTrigger>
 				</TabsList>
 			</Tabs>
 			<AvatarGroup max={4} size={36}>
@@ -145,13 +146,17 @@ function Overlays() {
 			</div>
 			<div className="flex flex-wrap items-center justify-center gap-2">
 				<Button variant="surface" onClick={() => openPalette(true)}>
-					<Search /> 搜索 <Kbd className="ml-0.5">⌘K</Kbd>
+					<Search /> {tx("搜索", "Search")} <Kbd className="ml-0.5">⌘K</Kbd>
 				</Button>
 				<Button
 					variant="surface"
-					onClick={() => toast.success("已保存", { description: "所有更改已同步到云端" })}
+					onClick={() =>
+						toast.success(tx("已保存", "Saved"), {
+							description: tx("所有更改已同步到云端", "All changes synced to the cloud"),
+						})
+					}
 				>
-					通知
+					{tx("通知", "Toast")}
 				</Button>
 			</div>
 		</div>
@@ -167,13 +172,13 @@ export function Home() {
 					PawKit
 				</h1>
 				<p className="mt-4 text-balance text-[16px] text-fg-2 sm:text-[17px]">
-					安静、柔软、有手感的 React 组件。
+					{tx("安静、柔软、有手感的 React 组件。", "Quiet, soft, tactile React components.")}
 					<wbr />
-					代码归你。
+					{tx("代码归你。", " You own the code.")}
 				</p>
 				<div className="mt-8 flex w-full max-w-[520px] flex-col items-stretch gap-2.5 sm:flex-row">
 					<Button variant="solid" size="lg" asChild>
-						<Link to="/docs">开始使用</Link>
+						<Link to="/docs">{tx("开始使用", "Get started")}</Link>
 					</Button>
 					<InstallCommand name="button" className="h-11 flex-1" />
 				</div>
@@ -208,11 +213,11 @@ export function Home() {
 				<Cell to="empty-state" label="Empty State" className="md:col-span-3 lg:col-span-4">
 					<Card className="w-64 p-0">
 						<EmptyState
-							title="书签文件夹是空的"
-							description="把喜欢的页面拖进来。"
+							title={tx("书签文件夹是空的", "No bookmarks yet")}
+							description={tx("把喜欢的页面拖进来。", "Drag the pages you love in here.")}
 							action={
 								<Button size="sm" variant="primary">
-									<Plus /> 添加
+									<Plus /> {tx("添加", "Add")}
 								</Button>
 							}
 						/>
@@ -231,11 +236,14 @@ export function Home() {
 			</section>
 
 			<footer className="pt-16 text-center text-[13px] text-fg-3">
-				由{" "}
+				{tx("由 ", "Made by ")}
 				<a href="https://dogxi.me" className="text-fg-2 hover:text-fg">
 					Dogxi
-				</a>{" "}
-				在想成为 UI 设计大佬的第 1147 天做成。
+				</a>
+				{tx(
+					" 在想成为 UI 设计大佬的第 1147 天做成。",
+					" on day 1147 of wanting to become a great UI designer.",
+				)}
 			</footer>
 		</main>
 	);

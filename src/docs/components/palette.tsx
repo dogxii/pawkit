@@ -1,4 +1,4 @@
-import { ArrowRight, Copy, Footprints, Moon, Sun, Volume2, VolumeX } from "lucide-react";
+import { ArrowRight, Copy, Footprints, Languages, Moon, Sun, Volume2, VolumeX } from "lucide-react";
 import * as React from "react";
 import { useNavigate } from "react-router-dom";
 import { setSoundEnabled, useSoundEnabled } from "@/registry/lib/sounds";
@@ -13,9 +13,21 @@ import {
 	useCommandHotkey,
 } from "@/registry/ui/command";
 import { toast } from "@/registry/ui/toast";
+import { describe, groupName, setLang, tx, useLang } from "../i18n";
 import { GithubMark } from "./logo";
 import { PupContext } from "./pup";
 import { setDark, useDark } from "./theme";
+
+/** Substring match, ranked: start of text > start of a word > anywhere. Fuzzy matching feels random over long descriptions. */
+function filter(value: string, search: string) {
+	const v = value.toLowerCase();
+	const q = search.toLowerCase().trim();
+	if (!q) return 1;
+	const i = v.indexOf(q);
+	if (i === 0) return 1;
+	if (i > 0) return /\s/.test(v[i - 1]) ? 0.8 : 0.5;
+	return q.split(/\s+/).every((w) => v.includes(w)) ? 0.3 : 0;
+}
 
 export const PaletteContext = React.createContext<(open: boolean) => void>(() => {});
 
@@ -29,6 +41,7 @@ export function SitePalette({
 	useCommandHotkey(setOpen);
 	const navigate = useNavigate();
 	const dark = useDark();
+	const lang = useLang();
 	const sound = useSoundEnabled();
 	const [pup, patchPup] = React.useContext(PupContext);
 	const run = (fn: () => void) => () => {
@@ -37,42 +50,58 @@ export function SitePalette({
 	};
 
 	return (
-		<CommandDialog open={open} onOpenChange={setOpen} label="搜索 PawKit">
-			<CommandInput placeholder="搜索组件或操作…" />
+		<CommandDialog
+			open={open}
+			onOpenChange={setOpen}
+			filter={filter}
+			label={tx("搜索 PawKit", "Search PawKit")}
+		>
+			<CommandInput placeholder={tx("搜索组件或操作…", "Search components or actions…")} />
 			<CommandList>
-				<CommandEmpty>没有找到。小狗也找过了。</CommandEmpty>
+				<CommandEmpty>
+					{tx("没有找到。小狗也找过了。", "Nothing found. The pup looked too.")}
+				</CommandEmpty>
 				{GROUPS.map((g) => (
-					<CommandGroup key={g} heading={g}>
+					<CommandGroup key={g} heading={groupName(g)}>
 						{components
 							.filter((c) => c.group === g)
 							.map((c) => (
 								<CommandItem
 									key={c.name}
-									value={`${c.title} ${c.name} ${c.description}`}
+									value={`${c.title} ${c.name} ${c.description} ${c.descriptionZh ?? ""}`}
 									onSelect={run(() => navigate(`/docs/${c.name}`))}
 								>
 									<ArrowRight />
-									{c.title}
-									<span className="truncate text-[12px] text-fg-3">{c.description}</span>
+									<span className="shrink-0">{c.title}</span>
+									<span className="truncate text-[12px] text-fg-3">{describe(c)}</span>
 								</CommandItem>
 							))}
 					</CommandGroup>
 				))}
-				<CommandGroup heading="操作">
+				<CommandGroup heading={tx("操作", "Actions")}>
 					<CommandItem value="theme 主题 深色 浅色 dark light" onSelect={run(() => setDark(!dark))}>
 						{dark ? <Sun /> : <Moon />}
-						{dark ? "切换到浅色" : "切换到深色"}
+						{dark ? tx("切换到浅色", "Switch to light") : tx("切换到深色", "Switch to dark")}
+					</CommandItem>
+					<CommandItem
+						value="language 语言 english 中文 i18n"
+						onSelect={run(() => setLang(lang === "zh" ? "en" : "zh"))}
+					>
+						<Languages />
+						{lang === "zh" ? "Switch to English" : "切换到中文"}
 					</CommandItem>
 					<CommandItem value="sound 音效 声音" onSelect={run(() => setSoundEnabled(!sound))}>
 						{sound ? <VolumeX /> : <Volume2 />}
-						{sound ? "关闭音效" : "开启音效"}
+						{sound ? tx("关闭音效", "Turn sounds off") : tx("开启音效", "Turn sounds on")}
 					</CommandItem>
 					<CommandItem
 						value="pup dog cat follow 小狗 小猫 跟随"
 						onSelect={run(() => patchPup({ follow: !pup.follow }))}
 					>
 						<Footprints />
-						{pup.follow ? "让小狗待着" : "让小狗跟着鼠标"}
+						{pup.follow
+							? tx("让小狗待着", "Let the pup stay")
+							: tx("让小狗跟着鼠标", "Let the pup follow the cursor")}
 					</CommandItem>
 					<CommandItem
 						value="install theme copy 安装 复制"
@@ -80,10 +109,10 @@ export function SitePalette({
 							navigator.clipboard.writeText(
 								`npx shadcn@latest add ${location.origin}/r/theme.json`,
 							);
-							toast.success("已复制安装命令");
+							toast.success(tx("已复制安装命令", "Install command copied"));
 						})}
 					>
-						<Copy /> 复制主题安装命令
+						<Copy /> {tx("复制主题安装命令", "Copy theme install command")}
 					</CommandItem>
 					<CommandItem
 						value="github source 源码"

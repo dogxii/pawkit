@@ -1,5 +1,6 @@
 import * as React from "react";
 import { Tuner, TunerColor, TunerNumber, TunerSection, TunerToggle } from "@/registry/ui/tuner";
+import { tx } from "../i18n";
 
 const initial = { width: 320, padding: 24, radius: 16, gap: 12, color: "#3b82f6", shadow: true };
 
@@ -26,9 +27,9 @@ export default function TunerDemo() {
 				<div className="h-2 w-1/3 rounded-full bg-fill" />
 			</div>
 			<Tuner onReset={() => set(initial)}>
-				<TunerSection title="布局">
+				<TunerSection title={tx("布局", "Layout")}>
 					<TunerNumber
-						label="宽度"
+						label={tx("宽度", "Width")}
 						value={s.width}
 						onChange={(width) => patch({ width })}
 						min={200}
@@ -36,7 +37,7 @@ export default function TunerDemo() {
 						unit="px"
 					/>
 					<TunerNumber
-						label="内边距"
+						label={tx("内边距", "Padding")}
 						value={s.padding}
 						onChange={(padding) => patch({ padding })}
 						min={0}
@@ -44,7 +45,7 @@ export default function TunerDemo() {
 						unit="px"
 					/>
 					<TunerNumber
-						label="圆角"
+						label={tx("圆角", "Radius")}
 						value={s.radius}
 						onChange={(radius) => patch({ radius })}
 						min={0}
@@ -52,7 +53,7 @@ export default function TunerDemo() {
 						unit="px"
 					/>
 					<TunerNumber
-						label="间距"
+						label={tx("间距", "Gap")}
 						value={s.gap}
 						onChange={(gap) => patch({ gap })}
 						min={0}
@@ -60,9 +61,17 @@ export default function TunerDemo() {
 						unit="px"
 					/>
 				</TunerSection>
-				<TunerSection title="外观">
-					<TunerColor label="背景色" value={s.color} onChange={(color) => patch({ color })} />
-					<TunerToggle label="阴影" value={s.shadow} onChange={(shadow) => patch({ shadow })} />
+				<TunerSection title={tx("外观", "Appearance")}>
+					<TunerColor
+						label={tx("背景色", "Background")}
+						value={s.color}
+						onChange={(color) => patch({ color })}
+					/>
+					<TunerToggle
+						label={tx("阴影", "Shadow")}
+						value={s.shadow}
+						onChange={(shadow) => patch({ shadow })}
+					/>
 				</TunerSection>
 			</Tuner>
 		</div>

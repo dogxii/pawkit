@@ -10,6 +10,7 @@ import {
 	CommandList,
 } from "@/registry/ui/command";
 import { toast } from "@/registry/ui/toast";
+import { tx } from "../i18n";
 
 export default function CommandDemo() {
 	const [open, setOpen] = React.useState(false);
@@ -20,23 +21,23 @@ export default function CommandDemo() {
 	return (
 		<>
 			<Button variant="surface" onClick={() => setOpen(true)}>
-				<Search /> 打开命令面板
+				<Search /> {tx("打开命令面板", "Open command palette")}
 			</Button>
 			<CommandDialog open={open} onOpenChange={setOpen}>
-				<CommandInput placeholder="输入命令…" />
+				<CommandInput placeholder={tx("输入命令…", "Type a command…")} />
 				<CommandList>
-					<CommandEmpty>没有找到。</CommandEmpty>
-					<CommandGroup heading="外观">
-						<CommandItem onSelect={() => run("浅色")}>
-							<Sun /> 浅色模式
+					<CommandEmpty>{tx("没有找到。", "Nothing found.")}</CommandEmpty>
+					<CommandGroup heading={tx("外观", "Appearance")}>
+						<CommandItem onSelect={() => run(tx("浅色", "Light"))}>
+							<Sun /> {tx("浅色模式", "Light mode")}
 						</CommandItem>
-						<CommandItem onSelect={() => run("深色")}>
-							<Moon /> 深色模式
+						<CommandItem onSelect={() => run(tx("深色", "Dark"))}>
+							<Moon /> {tx("深色模式", "Dark mode")}
 						</CommandItem>
 					</CommandGroup>
-					<CommandGroup heading="其他">
-						<CommandItem onSelect={() => run("汪!")} shortcut="⌘P">
-							<Sparkles /> 摸摸小狗
+					<CommandGroup heading={tx("其他", "Other")}>
+						<CommandItem onSelect={() => run(tx("汪!", "Woof!"))} shortcut="⌘P">
+							<Sparkles /> {tx("摸摸小狗", "Pet the pup")}
 						</CommandItem>
 					</CommandGroup>
 				</CommandList>

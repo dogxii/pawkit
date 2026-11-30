@@ -66,7 +66,7 @@ const llms = [
 	"",
 	...registry.map(
 		(r) =>
-			`- [${r.title}](${BASE}/r/${r.name}.json): npx shadcn@latest add ${BASE}/r/${r.name}.json`,
+			`- [${r.title}](${BASE}/r/${r.name}.json): ${r.description} \`npx shadcn@latest add ${BASE}/r/${r.name}.json\``,
 	),
 	"",
 	design,

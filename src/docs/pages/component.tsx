@@ -5,6 +5,7 @@ import { components } from "@/registry/registry";
 import { SegmentedControl } from "@/registry/ui/segmented-control";
 import { CodeBlock, InstallCommand } from "../components/code";
 import { getDemo } from "../demos";
+import { describe, getLang, localize, tx } from "../i18n";
 
 export function Stage({
 	children,
@@ -25,9 +26,10 @@ export function ComponentPage() {
 	const i = components.findIndex((c) => c.name === name);
 	const entry = components[i];
 	const demo = getDemo(name);
-	const [tab, setTab] = React.useState<"预览" | "代码">("预览");
+	const [tab, setTab] = React.useState<"preview" | "code">("preview");
 
-	if (!entry || !demo) return <p className="text-fg-2">没有这个组件。</p>;
+	if (!entry || !demo)
+		return <p className="text-fg-2">{tx("没有这个组件。", "No such component.")}</p>;
 	const { Demo } = demo;
 	const prev = components[i - 1];
 	const next = components[i + 1];
@@ -36,35 +38,38 @@ export function ComponentPage() {
 		<article key={name} className="animate-pk-in space-y-10">
 			<header className="space-y-2">
 				<h1 className="font-semibold text-[28px] tracking-tight">{entry.title}</h1>
-				<p className="text-[15px] text-fg-2">{entry.description}</p>
+				<p className="text-[15px] text-fg-2">{describe(entry)}</p>
 			</header>
 
 			<section className="space-y-3">
 				<SegmentedControl
-					aria-label="视图"
+					aria-label={tx("视图", "View")}
 					size="sm"
 					value={tab}
 					onValueChange={setTab}
-					options={["预览", "代码"]}
+					options={[
+						{ value: "preview", label: tx("预览", "Preview") },
+						{ value: "code", label: tx("代码", "Code") },
+					]}
 				/>
-				{tab === "预览" ? (
+				{tab === "preview" ? (
 					<Stage className="min-h-[340px]">
 						<Demo />
 					</Stage>
 				) : (
-					<CodeBlock code={demo.code} maxHeight={460} />
+					<CodeBlock code={localize(demo.code, getLang())} maxHeight={460} />
 				)}
 			</section>
 
 			<section className="space-y-3">
-				<h2 className="font-semibold text-[17px]">安装</h2>
+				<h2 className="font-semibold text-[17px]">{tx("安装", "Install")}</h2>
 				<InstallCommand name={entry.name} />
 			</section>
 
 			{demo.source && (
 				<details className="group space-y-3">
 					<summary className="flex cursor-pointer list-none items-center gap-2 font-semibold text-[17px]">
-						源码
+						{tx("源码", "Source")}
 						<ArrowRight className="size-4 text-fg-3 transition-transform duration-300 ease-spring group-open:rotate-90" />
 					</summary>
 					<CodeBlock code={demo.source} maxHeight={560} className="mt-3" />
