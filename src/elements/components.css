@@ -214,7 +214,8 @@
 		border: 0;
 		border-radius: var(--pk-radius);
 		outline: none;
-		background: var(--pk-fill);
+		/* On a white page, set --pk-field to a lighter gray and --pk-field-focus to the same. */
+		background: var(--pk-field, var(--pk-fill));
 		color: var(--pk-fg);
 		font: inherit;
 		font-size: 14px;
@@ -233,11 +234,11 @@
 		color: var(--pk-fg-3);
 	}
 	.pk-input:hover {
-		background: var(--pk-fill-hover);
+		background: var(--pk-field-hover, var(--pk-fill-hover));
 	}
 	.pk-input:focus-visible {
 		outline: none;
-		background: var(--pk-surface);
+		background: var(--pk-field-focus, var(--pk-surface));
 		box-shadow:
 			0 0 0 3px var(--pk-accent-soft),
 			0 0 0 1px var(--pk-accent);
