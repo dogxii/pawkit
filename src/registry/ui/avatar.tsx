@@ -63,7 +63,7 @@ function AvatarGroup({
 			{shown.map((child, i) => (
 				<span
 					key={child.key ?? i}
-					className="ml-(--ov) rounded-full shadow-[0_0_0_2px_var(--pk-surface)] transition-[margin] duration-300 ease-spring first:ml-0 group-hover/av:ml-[calc(var(--ov)+8px)] group-hover/av:first:ml-0"
+					className="ml-(--ov) flex rounded-full shadow-[0_0_0_2px_var(--pk-surface)] transition-[margin] duration-300 ease-spring first:ml-0 group-hover/av:ml-[calc(var(--ov)+8px)] group-hover/av:first:ml-0"
 					style={{ "--ov": `${-size * 0.3}px`, zIndex: shown.length - i } as React.CSSProperties}
 				>
 					{child}
