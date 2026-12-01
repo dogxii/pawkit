@@ -14,3 +14,8 @@ packages/ui/dist
 packages/ui/styles.css
 packages/ui/LICENSE
 packages/ui/*.tgz
+packages/elements/src
+packages/elements/pawkit.css
+packages/elements/tailwind.css
+packages/elements/LICENSE
+packages/elements/*.tgz

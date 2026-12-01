@@ -10,7 +10,8 @@
 		"registry:build": "bun scripts/build-registry.ts",
 		"check": "biome check .",
 		"lint": "biome check --write .",
-		"package:build": "bun scripts/build-package.ts"
+		"package:build": "bun scripts/build-package.ts",
+		"elements:build": "bun scripts/build-elements.ts"
 	},
 	"dependencies": {
 		"class-variance-authority": "^0.7.1",

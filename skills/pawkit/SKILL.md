@@ -1,13 +1,13 @@
 ---
 name: pawkit
-description: Build React UI with PawKit (https://ui.dogxi.me), Dogxi's quiet, soft, tactile component kit on Tailwind v4 + Radix, installed through the shadcn CLI. Use when the project has PawKit components (styles/pawkit.css, components/ui from ui.dogxi.me) or when the user asks for PawKit or Dogxi-style UI.
+description: Build UI with PawKit (https://ui.dogxi.me), Dogxi's quiet, soft, tactile component kit. React via @pawkit/ui or the shadcn registry (Tailwind v4 + Radix); any other stack via @pawkit/elements (CSS classes + custom elements). Use when the project has PawKit (@pawkit/ui, @pawkit/elements, styles/pawkit.css, components/ui from ui.dogxi.me) or when the user asks for PawKit or Dogxi-style UI.
 ---
 
 # PawKit
 
 ## Setup
 
-Needs React 19 + Tailwind CSS v4. Two ways in; pick one per project.
+React: needs React 19 + Tailwind CSS v4, two ways in (npm or shadcn); pick one per project. No React (Astro, plain HTML, Vue…): `@pawkit/elements`.
 
 ### npm (default)
 
@@ -47,12 +47,48 @@ npx shadcn@latest add @pawkit/theme @pawkit/button
 
 Components land in `components/ui/` and import from `@/components/ui/<name>`.
 
+### No React: @pawkit/elements
+
+Same tokens and feel as plain CSS classes plus light-DOM custom elements (~4 KB JS gzipped).
+
+```bash
+npm i @pawkit/elements
+```
+
+```css
+@import "tailwindcss";
+@import "@pawkit/elements/tailwind.css"; /* or, without Tailwind: <link rel="stylesheet" href=".../@pawkit/elements/pawkit.css"> */
+```
+
+```html
+<script type="module">import "@pawkit/elements";</script>
+
+<button class="pk-button" data-variant="primary">Save</button>  <!-- variants: primary secondary solid surface ghost danger; data-size: sm lg icon icon-sm -->
+<div class="pk-card">…</div>  <div class="pk-list"><a class="pk-list-item" href="…">Row</a></div>
+<input class="pk-input">  <input type="checkbox" role="switch" class="pk-switch">  <kbd class="pk-kbd">⌘K</kbd>  <img class="pk-avatar">
+
+<pk-segmented><button data-active>Day</button><button>Week</button></pk-segmented>   <!-- links: aria-current; data-variant="line"; role="tablist" + aria-controls -->
+<pk-fluid><a href="/a">A</a><a href="/b">B</a></pk-fluid>                             <!-- gliding hover highlight -->
+
+<button commandfor="d" command="show-modal">Open</button>
+<dialog id="d" class="pk-dialog" closedby="any"><h2 class="pk-dialog-title">Hi</h2></dialog>
+<button popovertarget="p">More</button><div id="p" popover class="pk-popover">…</div>
+<button aria-label="Search" data-tooltip="Search">…</button>
+```
+
+```js
+import { toast } from "@pawkit/elements";
+toast.success("Copied", { description: "…" });
+```
+
+Write standard HTML (dialog, popover, commandfor, closedby); PawKit fills the gaps in older browsers.
+
 Every component has a Markdown page with usage and full source: `https://ui.dogxi.me/docs/<name>.md`.
 
 ## Working with PawKit
 
 - Before using a component, fetch its page (`https://ui.dogxi.me/docs/<name>.md`): it has a usage example and the full source, so you know the real props.
-- Find out which way the project uses PawKit: `@pawkit/ui` in package.json → import from `@pawkit/ui`; PawKit files in `components/ui/` → import from `@/components/ui/<name>` and add missing ones with `npx shadcn@latest add @pawkit/<name>`. Don't mix the two in one project.
+- Find out which way the project uses PawKit: `@pawkit/elements` in package.json → framework-free HTML with `pk-*` classes and elements (see "No React" above); `@pawkit/ui` in package.json → import from `@pawkit/ui`; PawKit files in `components/ui/` → import from `@/components/ui/<name>` and add missing ones with `npx shadcn@latest add @pawkit/<name>`. Don't mix the two in one project.
 - Prefer an existing PawKit component over writing your own.
 - With shadcn the code is the user's: adjust it in place when needed. With npm, customize through props, `className` and the CSS variables (`--pk-accent`, `--pk-radius`).
 - Use token classes (`bg-surface`, `text-fg-2`, `shadow-card`, `ease-spring`...), never raw hex colors or arbitrary grays.

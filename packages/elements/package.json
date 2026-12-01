@@ -1,0 +1,22 @@
+{
+	"name": "@pawkit/elements",
+	"version": "0.1.0",
+	"description": "PawKit without a framework: CSS component classes and light-DOM custom elements. Quiet, soft, tactile.",
+	"type": "module",
+	"license": "MIT",
+	"homepage": "https://ui.dogxi.me",
+	"repository": { "type": "git", "url": "git+https://github.com/dogxii/pawkit.git", "directory": "packages/elements" },
+	"keywords": ["web-components", "custom-elements", "css", "ui", "pawkit", "astro", "tailwindcss"],
+	"sideEffects": true,
+	"main": "./dist/index.js",
+	"types": "./dist/index.d.ts",
+	"exports": {
+		".": { "types": "./dist/index.d.ts", "default": "./dist/index.js" },
+		"./pawkit.css": "./pawkit.css",
+		"./tailwind.css": "./tailwind.css",
+		"./pawkit.min.js": "./dist/pawkit.min.js",
+		"./*": { "types": "./dist/*.d.ts", "default": "./dist/*.js" }
+	},
+	"files": ["dist", "pawkit.css", "tailwind.css", "README.md", "LICENSE"],
+	"publishConfig": { "access": "public" }
+}

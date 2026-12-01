@@ -1,0 +1,121 @@
+import { Base, define, isBrowser } from "./shared";
+
+type Kind = "default" | "success" | "error";
+export interface ToastOptions {
+	description?: string;
+	/** ms; default 3200. */
+	duration?: number;
+}
+
+const ICONS: Record<Exclude<Kind, "default">, string> = {
+	success:
+		'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></svg>',
+	error:
+		'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 8v4M12 16h.01"/></svg>',
+};
+
+/** <pk-toaster> — created on the first toast(); add one yourself only to restyle it. Hover fans the stack out. */
+export class PkToaster extends Base {
+	#expanded = false;
+
+	connectedCallback() {
+		this.setAttribute("aria-live", "polite");
+		this.setAttribute("role", "region");
+		if (!this.hasAttribute("aria-label")) this.setAttribute("aria-label", "Notifications");
+		this.addEventListener("pointerenter", this.#enter);
+		this.addEventListener("pointerleave", this.#leave);
+	}
+
+	disconnectedCallback() {
+		this.removeEventListener("pointerenter", this.#enter);
+		this.removeEventListener("pointerleave", this.#leave);
+	}
+
+	#enter = () => {
+		this.#expanded = true;
+		this.layout();
+	};
+	#leave = () => {
+		this.#expanded = false;
+		this.layout();
+	};
+
+	layout() {
+		const list = [...this.querySelectorAll<HTMLElement>(":scope > .pk-toast")];
+		let offset = 0;
+		list.reverse().forEach((t, depth) => {
+			const y = this.#expanded ? -offset : -depth * 8;
+			offset += t.offsetHeight + 8;
+			t.style.translate = `0 ${y}px`;
+			t.style.scale = String(this.#expanded ? 1 : 1 - depth * 0.05);
+			t.style.opacity = depth > 2 ? "0" : "";
+			t.style.zIndex = String(list.length - depth);
+		});
+	}
+}
+
+define("pk-toaster", PkToaster);
+
+let host: PkToaster | null = null;
+function toaster(): PkToaster {
+	if (!host?.isConnected) {
+		const el = document.querySelector("pk-toaster") ?? document.createElement("pk-toaster");
+		if (!el.isConnected) document.body.append(el);
+		host = el as PkToaster;
+	}
+	return host;
+}
+
+function dismiss(el: HTMLElement) {
+	if (el.hasAttribute("data-leaving")) return;
+	el.setAttribute("data-leaving", "");
+	window.setTimeout(() => {
+		const parent = el.parentElement as PkToaster | null;
+		el.remove();
+		parent?.layout();
+	}, 170);
+}
+
+function push(kind: Kind, title: string, opts: ToastOptions = {}) {
+	const t = toaster();
+	const el = document.createElement("div");
+	el.className = "pk-toast";
+	el.dataset.kind = kind;
+	el.setAttribute("role", "status");
+	if (kind !== "default") el.insertAdjacentHTML("beforeend", ICONS[kind]);
+	const body = document.createElement("div");
+	const p = Object.assign(document.createElement("p"), { className: "pk-toast-title" });
+	p.textContent = title;
+	body.append(p);
+	if (opts.description) {
+		const d = Object.assign(document.createElement("p"), { className: "pk-toast-description" });
+		d.textContent = opts.description;
+		body.append(d);
+	}
+	el.append(body);
+	el.addEventListener("click", () => dismiss(el));
+	t.append(el);
+	const all = t.querySelectorAll<HTMLElement>(":scope > .pk-toast:not([data-leaving])");
+	for (const old of [...all].slice(0, -5)) dismiss(old);
+	t.layout();
+	window.setTimeout(() => dismiss(el), opts.duration ?? 3200);
+	return () => dismiss(el);
+}
+
+/**
+ * toast("Saved") · toast.success("Sent", { description }) · toast.error("Failed")
+ * Returns a function that dismisses the toast early.
+ */
+export const toast = Object.assign(
+	(title: string, opts?: ToastOptions) => push("default", title, opts),
+	{
+		success: (title: string, opts?: ToastOptions) => push("success", title, opts),
+		error: (title: string, opts?: ToastOptions) => push("error", title, opts),
+	},
+);
+
+if (isBrowser)
+	(window as unknown as { pawkit?: object }).pawkit = {
+		...(window as unknown as { pawkit?: object }).pawkit,
+		toast,
+	};

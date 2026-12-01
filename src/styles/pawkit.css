@@ -64,6 +64,12 @@
 		1
 	);
 	--pk-dur: 240ms;
+
+	/* Type */
+	--pk-font-sans:
+		"InterVariable", "Inter", -apple-system, "PingFang SC", "HarmonyOS Sans SC", "Microsoft YaHei",
+		sans-serif;
+	--pk-font-mono: "JetBrains Mono", "SF Mono", ui-monospace, Menlo, monospace;
 }
 
 .dark {
@@ -118,10 +124,8 @@
 	--ease-pk: var(--pk-ease);
 	--ease-spring: var(--pk-spring);
 
-	--font-sans:
-		"InterVariable", "Inter", -apple-system, "PingFang SC", "HarmonyOS Sans SC", "Microsoft YaHei",
-		sans-serif;
-	--font-mono: "JetBrains Mono", "SF Mono", ui-monospace, Menlo, monospace;
+	--font-sans: var(--pk-font-sans);
+	--font-mono: var(--pk-font-mono);
 
 	--animate-pk-in: pk-in 180ms var(--pk-ease);
 	--animate-pk-out: pk-out 120ms ease-in forwards;
@@ -145,7 +149,7 @@
 	body {
 		background: var(--pk-bg);
 		color: var(--pk-fg);
-		font-family: var(--font-sans);
+		font-family: var(--pk-font-sans);
 		font-feature-settings: "cv11", "ss01";
 		-webkit-font-smoothing: antialiased;
 		-moz-osx-font-smoothing: grayscale;
