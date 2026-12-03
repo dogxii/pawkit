@@ -7,13 +7,16 @@
 
 :root {
 	color-scheme: light;
-	/* Surfaces — light, airy, layered by small steps of gray, not by borders */
-	--pk-bg: #f5f5f7;
+	/* Surfaces — near-white airy canvas, crisp white stages & cards, layered without borders */
+	--pk-bg: #f9f9fb;
 	--pk-surface: #ffffff;
-	--pk-fill: #ececef;
-	--pk-fill-hover: #e3e3e7;
+	--pk-fill: #f0f0f3;
+	--pk-fill-hover: #e7e8ed;
+	--pk-field: #f1f1f4;
+	--pk-field-hover: #e9eaef;
+	--pk-field-focus: #f1f1f4;
 	--pk-raised: #ffffff;
-	--pk-stage: rgb(255 255 255 / 0.6);
+	--pk-stage: #ffffff;
 
 	/* Text */
 	--pk-fg: #111113;
@@ -31,9 +34,9 @@
 	/* Hairline: used for inset list separators only */
 	--pk-hairline: rgb(0 0 0 / 0.07);
 
-	/* Elevation */
+	/* Elevation — subpixel contact ring keeps white-on-white cards crisp without a 1px border */
 	--pk-shadow-card:
-		0 0 0 0.5px rgb(0 0 0 / 0.04), 0 1px 2px rgb(0 0 0 / 0.04), 0 6px 20px -4px rgb(0 0 0 / 0.05);
+		0 0 0 0.5px rgb(0 0 0 / 0.06), 0 2px 6px rgb(0 0 0 / 0.04), 0 8px 24px -6px rgb(0 0 0 / 0.06);
 	--pk-shadow-float:
 		0 0 0 0.5px rgb(0 0 0 / 0.06), 0 2px 4px rgb(0 0 0 / 0.04), 0 14px 40px -8px rgb(0 0 0 / 0.14);
 	--pk-shadow-thumb:
@@ -74,21 +77,24 @@
 
 .dark {
 	color-scheme: dark;
-	--pk-bg: #111111;
-	--pk-surface: #1a1a1a;
-	--pk-fill: #232323;
-	--pk-fill-hover: #2b2b2b;
-	--pk-raised: #333335;
-	--pk-stage: rgb(255 255 255 / 0.025);
+	--pk-bg: #0e0e10;
+	--pk-surface: #1a1a1e;
+	--pk-fill: #222227;
+	--pk-fill-hover: #2a2a30;
+	--pk-field: #222227;
+	--pk-field-hover: #29292f;
+	--pk-field-focus: #26262c;
+	--pk-raised: #29292f;
+	--pk-stage: #141417;
 
-	--pk-fg: #eeeeee;
-	--pk-fg-2: #a3a3a3;
-	--pk-fg-3: #6b6b6b;
+	--pk-fg: #f0f0f2;
+	--pk-fg-2: #a0a0a8;
+	--pk-fg-3: #6b6b73;
 
 	--pk-accent: #2b8fff;
 	--pk-hairline: rgb(255 255 255 / 0.07);
 
-	--pk-shadow-card: 0 0 0 0.5px rgb(255 255 255 / 0.06), 0 1px 2px rgb(0 0 0 / 0.3);
+	--pk-shadow-card: 0 0 0 0.5px rgb(255 255 255 / 0.07), 0 2px 6px rgb(0 0 0 / 0.35);
 	--pk-shadow-float: 0 0 0 0.5px rgb(255 255 255 / 0.08), 0 16px 40px -8px rgb(0 0 0 / 0.6);
 	--pk-shadow-thumb: 0 0 0 0.5px rgb(0 0 0 / 0.2), 0 3px 8px rgb(0 0 0 / 0.4);
 }
@@ -98,6 +104,9 @@
 	--color-surface: var(--pk-surface);
 	--color-fill: var(--pk-fill);
 	--color-fill-hover: var(--pk-fill-hover);
+	--color-field: var(--pk-field, var(--pk-fill));
+	--color-field-hover: var(--pk-field-hover, var(--pk-fill-hover));
+	--color-field-focus: var(--pk-field-focus, var(--pk-field, var(--pk-fill)));
 	--color-raised: var(--pk-raised);
 	--color-stage: var(--pk-stage);
 	--color-fg: var(--pk-fg);
@@ -172,14 +181,6 @@
 			transition-duration: 1ms !important;
 			animation-duration: 1ms !important;
 		}
-	}
-}
-
-@keyframes pk-roll {
-	from {
-		opacity: 0;
-		transform: translateY(var(--pk-roll-from, 60%));
-		filter: blur(2px);
 	}
 }
 

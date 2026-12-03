@@ -28,7 +28,7 @@ export default function MenuDemo() {
 					<Pencil /> {tx("编辑", "Edit")}
 				</MenuItem>
 				<MenuItem shortcut="⌘D">
-					<Copy /> {tx("复制", "Duplicate")}
+					<Copy /> {tx("创建副本", "Duplicate")}
 				</MenuItem>
 				<MenuSub>
 					<MenuSubTrigger>

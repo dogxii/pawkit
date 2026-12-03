@@ -214,7 +214,6 @@
 		border: 0;
 		border-radius: var(--pk-radius);
 		outline: none;
-		/* On a white page, set --pk-field to a lighter gray and --pk-field-focus to the same. */
 		background: var(--pk-field, var(--pk-fill));
 		color: var(--pk-fg);
 		font: inherit;
@@ -238,10 +237,10 @@
 	}
 	.pk-input:focus-visible {
 		outline: none;
-		background: var(--pk-field-focus, var(--pk-surface));
+		background: var(--pk-field-focus, var(--pk-field, var(--pk-fill)));
 		box-shadow:
 			0 0 0 3px var(--pk-accent-soft),
-			0 0 0 1px var(--pk-accent);
+			0 0 0 1px color-mix(in oklab, var(--pk-accent) 75%, transparent);
 	}
 	.pk-input:disabled {
 		opacity: 0.4;
@@ -297,6 +296,49 @@
 		translate: 14px 0;
 	}
 	.pk-switch:disabled {
+		opacity: 0.4;
+		cursor: default;
+	}
+
+	/* <input type="checkbox" class="pk-checkbox"> */
+	.pk-checkbox {
+		appearance: none;
+		position: relative;
+		flex-shrink: 0;
+		width: 18px;
+		height: 18px;
+		margin: 0;
+		border-radius: 5px;
+		background: var(--pk-fill-hover);
+		cursor: pointer;
+		transition:
+			background-color 150ms var(--pk-ease),
+			transform 150ms var(--pk-spring);
+	}
+	.pk-checkbox:active {
+		transform: scale(0.9);
+	}
+	.pk-checkbox:checked {
+		background: var(--pk-accent);
+	}
+	.pk-checkbox::after {
+		content: "";
+		position: absolute;
+		inset: 0;
+		margin: auto;
+		width: 5px;
+		height: 9px;
+		border: solid var(--pk-on-accent);
+		border-width: 0 1.8px 1.8px 0;
+		translate: 0 -1px;
+		rotate: 45deg;
+		scale: 0;
+		transition: scale 200ms var(--pk-spring);
+	}
+	.pk-checkbox:checked::after {
+		scale: 1;
+	}
+	.pk-checkbox:disabled {
 		opacity: 0.4;
 		cursor: default;
 	}

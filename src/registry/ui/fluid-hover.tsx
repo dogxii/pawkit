@@ -19,7 +19,8 @@ function FluidHover({
 	const root = React.useRef<HTMLDivElement>(null);
 	const [box, setBox] = React.useState<{ x: number; y: number; w: number; h: number } | null>(null);
 	const [visible, setVisible] = React.useState(false);
-	const instant = React.useRef(true);
+	const [gliding, setGliding] = React.useState(false);
+	const timer = React.useRef<number | undefined>(undefined);
 
 	const moveTo = React.useCallback((el: HTMLElement | null) => {
 		const r = root.current;
@@ -31,31 +32,36 @@ function FluidHover({
 	}, []);
 
 	const rest = React.useCallback(() => {
-		const el = activeValue
-			? root.current?.querySelector<HTMLElement>(`[data-fluid-item][data-value="${activeValue}"]`)
-			: null;
-		if (el && moveTo(el)) setVisible(true);
-		else {
+		window.clearTimeout(timer.current);
+		const el =
+			activeValue && root.current
+				? ([...root.current.querySelectorAll<HTMLElement>("[data-fluid-item]")].find(
+						(node) => node.dataset.value === activeValue,
+					) ?? null)
+				: null;
+		if (el && moveTo(el)) {
+			setVisible(true);
+			requestAnimationFrame(() => setGliding(true));
+		} else {
 			setVisible(false);
-			window.setTimeout(() => {
-				instant.current = true;
-			}, 350);
+			timer.current = window.setTimeout(() => setGliding(false), 350);
 		}
 	}, [activeValue, moveTo]);
 
 	React.useLayoutEffect(() => {
 		rest();
+		return () => window.clearTimeout(timer.current);
 	}, [rest]);
 
 	const onOver = (e: React.PointerEvent | React.FocusEvent) => {
+		if ("pointerType" in e && e.pointerType === "touch") return;
 		const el = (e.target as HTMLElement).closest<HTMLElement>("[data-fluid-item]");
 		if (!el || !root.current?.contains(el)) return;
+		window.clearTimeout(timer.current);
 		moveTo(el);
 		if (!visible) {
 			setVisible(true);
-			requestAnimationFrame(() => {
-				instant.current = false;
-			});
+			requestAnimationFrame(() => setGliding(true));
 		}
 	};
 
@@ -81,7 +87,7 @@ function FluidHover({
 				className={cn(
 					"pointer-events-none absolute top-0 left-0 rounded-lg bg-fill",
 					"transition-[opacity,translate,width,height] ease-spring",
-					instant.current ? "duration-0" : "duration-350",
+					gliding ? "duration-350" : "duration-0",
 					visible ? "opacity-100" : "opacity-0",
 				)}
 				style={

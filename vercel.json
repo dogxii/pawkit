@@ -4,8 +4,16 @@
 	"installCommand": "bun install",
 	"buildCommand": "bun run build",
 	"outputDirectory": "dist",
-	"rewrites": [{ "source": "/((?!r/|llms|assets/|favicon).*)", "destination": "/index.html" }],
+	"rewrites": [
+		{
+			"source": "/((?!r/|docs/.*\\.md$|llms|skill\\.md$|assets/|favicon|og\\.png).*)",
+			"destination": "/index.html"
+		}
+	],
 	"headers": [
-		{ "source": "/r/(.*)", "headers": [{ "key": "Access-Control-Allow-Origin", "value": "*" }] }
+		{
+			"source": "/(r/.*|docs/.*\\.md|llms.*\\.txt|skill\\.md)",
+			"headers": [{ "key": "Access-Control-Allow-Origin", "value": "*" }]
+		}
 	]
 }

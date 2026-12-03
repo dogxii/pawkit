@@ -9,8 +9,8 @@ export default function EmptyStateDemo() {
 		<div className="flex flex-wrap justify-center gap-4">
 			<Card className="w-64 p-0">
 				<EmptyState
-					title={tx("书签文件夹是空的", "No bookmarks yet")}
-					description={tx("把喜欢的页面拖进来。", "Drag the pages you love in here.")}
+					title={tx("还没有书签", "No bookmarks yet")}
+					description={tx("把常看的页面收进来。", "Save the pages you come back to.")}
 					action={
 						<Button size="sm" variant="primary">
 							<Plus /> {tx("添加", "Add")}

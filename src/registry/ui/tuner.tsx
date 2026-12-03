@@ -97,6 +97,7 @@ function TunerNumber({
 	wide?: boolean;
 }) {
 	const drag = React.useRef<{ x: number; v: number } | null>(null);
+	const [draft, setDraft] = React.useState<string | null>(null);
 	const clamp = (v: number) => Math.min(max, Math.max(min, +v.toFixed(4)));
 	const pct = Number.isFinite(min) && Number.isFinite(max) ? (value - min) / (max - min) : null;
 
@@ -116,21 +117,42 @@ function TunerNumber({
 			onPointerUp={() => {
 				drag.current = null;
 			}}
+			onPointerCancel={() => {
+				drag.current = null;
+			}}
 		>
 			<span className="text-fg-3">{label}</span>
 			<span className="flex items-center gap-1">
 				<input
 					inputMode="decimal"
-					value={value}
+					value={draft ?? String(value)}
+					onFocus={() => setDraft(String(value))}
 					onChange={(e) => {
-						const n = Number(e.target.value);
-						if (!Number.isNaN(n)) onChange(clamp(n));
+						const raw = e.target.value;
+						setDraft(raw);
+						if (raw !== "" && raw !== "-" && !raw.endsWith(".")) {
+							const n = Number(raw);
+							if (!Number.isNaN(n)) onChange(clamp(n));
+						}
+					}}
+					onBlur={() => {
+						if (draft !== null && draft.trim() !== "") {
+							const n = Number(draft);
+							if (!Number.isNaN(n)) onChange(clamp(n));
+						}
+						setDraft(null);
 					}}
 					onKeyDown={(e) => {
+						if (e.key === "Enter") {
+							e.currentTarget.blur();
+							return;
+						}
 						const d = e.key === "ArrowUp" ? 1 : e.key === "ArrowDown" ? -1 : 0;
 						if (!d) return;
 						e.preventDefault();
-						onChange(clamp(value + d * step * (e.shiftKey ? 10 : 1)));
+						const next = clamp(value + d * step * (e.shiftKey ? 10 : 1));
+						onChange(next);
+						if (draft !== null) setDraft(String(next));
 					}}
 					className="w-0 flex-1 cursor-text bg-transparent font-medium text-[13px] text-fg tabular-nums outline-none"
 				/>

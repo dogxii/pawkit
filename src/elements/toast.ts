@@ -14,9 +14,21 @@ const ICONS: Record<Exclude<Kind, "default">, string> = {
 		'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 8v4M12 16h.01"/></svg>',
 };
 
+interface TimerState {
+	remaining: number;
+	started: number;
+	timer: number;
+}
+
+const timers = new Map<HTMLElement, TimerState>();
+
 /** <pk-toaster> — created on the first toast(); add one yourself only to restyle it. Hover fans the stack out. */
 export class PkToaster extends Base {
 	#expanded = false;
+
+	get expanded() {
+		return this.#expanded;
+	}
 
 	connectedCallback() {
 		this.setAttribute("aria-live", "polite");
@@ -33,10 +45,23 @@ export class PkToaster extends Base {
 
 	#enter = () => {
 		this.#expanded = true;
+		const now = Date.now();
+		for (const [el, s] of timers) {
+			if (!this.contains(el)) continue;
+			window.clearTimeout(s.timer);
+			s.timer = 0;
+			s.remaining = Math.max(600, s.remaining - (now - s.started));
+		}
 		this.layout();
 	};
 	#leave = () => {
 		this.#expanded = false;
+		const now = Date.now();
+		for (const [el, s] of timers) {
+			if (!this.contains(el) || s.timer) continue;
+			s.started = now;
+			s.timer = window.setTimeout(() => dismiss(el), s.remaining);
+		}
 		this.layout();
 	};
 
@@ -67,6 +92,11 @@ function toaster(): PkToaster {
 }
 
 function dismiss(el: HTMLElement) {
+	const s = timers.get(el);
+	if (s) {
+		window.clearTimeout(s.timer);
+		timers.delete(el);
+	}
 	if (el.hasAttribute("data-leaving")) return;
 	el.setAttribute("data-leaving", "");
 	window.setTimeout(() => {
@@ -98,7 +128,12 @@ function push(kind: Kind, title: string, opts: ToastOptions = {}) {
 	const all = t.querySelectorAll<HTMLElement>(":scope > .pk-toast:not([data-leaving])");
 	for (const old of [...all].slice(0, -5)) dismiss(old);
 	t.layout();
-	window.setTimeout(() => dismiss(el), opts.duration ?? 3200);
+	const duration = opts.duration ?? 3200;
+	timers.set(el, {
+		remaining: duration,
+		started: Date.now(),
+		timer: t.expanded ? 0 : window.setTimeout(() => dismiss(el), duration),
+	});
 	return () => dismiss(el);
 }
 

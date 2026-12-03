@@ -5,8 +5,9 @@ import { components } from "@/registry/registry";
 import { Button } from "@/registry/ui/button";
 import { PupSprite } from "@/registry/ui/pixel-pup";
 import { SegmentedControl } from "@/registry/ui/segmented-control";
-import { CodeBlock, InstallCommand } from "../components/code";
+import { CodeBlock, copyUrlText, InstallCommand } from "../components/code";
 import { getDemo } from "../demos";
+import { ELEMENTS_SNIPPETS } from "../elements-snippets";
 import { describe, getLang, localize, tx } from "../i18n";
 import { toNpm } from "../localize";
 
@@ -28,14 +29,7 @@ export function Stage({
 function CopyForAI({ name }: { name: string }) {
 	const [state, setState] = React.useState<"idle" | "copied">("idle");
 	const copy = async () => {
-		// Write via a promise so Safari keeps the user gesture across the fetch.
-		await navigator.clipboard.write([
-			new ClipboardItem({
-				"text/plain": fetch(`/docs/${name}.md`)
-					.then((r) => r.text())
-					.then((t) => new Blob([t], { type: "text/plain" })),
-			}),
-		]);
+		await copyUrlText(`/docs/${name}.md`);
 		setState("copied");
 		window.setTimeout(() => setState("idle"), 1600);
 	};
@@ -58,7 +52,7 @@ function PawPalLink() {
 			<span className="flex-1 text-[14px] text-fg-2">
 				<span className="font-medium text-fg">PawPal</span>{" "}
 				{tx(
-					"· 小兔、配饰、一行代码放进任何网站。",
+					"· 更多萌宠与配饰，一行代码挂进任意网站。",
 					"· Bunnies, accessories, and a one-line embed for any site.",
 				)}
 			</span>
@@ -72,11 +66,15 @@ export function ComponentPage() {
 	const i = components.findIndex((c) => c.name === name);
 	const entry = components[i];
 	const demo = getDemo(name);
-	const [tab, setTab] = React.useState<"preview" | "code">("preview");
+	const rawHtml = ELEMENTS_SNIPPETS[name];
+	const [tab, setTab] = React.useState<"preview" | "code" | "html">("preview");
+
+	const activeTab = tab === "html" && !rawHtml ? "preview" : tab;
 
 	if (!entry || !demo)
 		return <p className="text-fg-2">{tx("没有这个组件。", "No such component.")}</p>;
 	const { Demo } = demo;
+	const lang = getLang();
 	const prev = components[i - 1];
 	const next = components[i + 1];
 
@@ -94,32 +92,48 @@ export function ComponentPage() {
 				<SegmentedControl
 					aria-label={tx("视图", "View")}
 					size="sm"
-					value={tab}
+					value={activeTab}
 					onValueChange={setTab}
-					options={[
-						{ value: "preview", label: tx("预览", "Preview") },
-						{ value: "code", label: tx("代码", "Code") },
-					]}
+					options={
+						rawHtml
+							? [
+									{ value: "preview" as const, label: tx("预览", "Preview") },
+									{ value: "code" as const, label: "React" },
+									{ value: "html" as const, label: "HTML" },
+								]
+							: [
+									{ value: "preview" as const, label: tx("预览", "Preview") },
+									{ value: "code" as const, label: tx("代码", "Code") },
+								]
+					}
 				/>
-				{tab === "preview" ? (
+				{activeTab === "preview" ? (
 					<Stage className="min-h-[340px]">
 						<Demo />
 					</Stage>
+				) : activeTab === "html" && rawHtml ? (
+					<CodeBlock lang="html" code={localize(rawHtml, lang)} maxHeight={460} />
 				) : (
-					<CodeBlock code={toNpm(localize(demo.code, getLang()))} maxHeight={460} />
+					<CodeBlock code={toNpm(localize(demo.code, lang))} maxHeight={460} />
 				)}
 			</section>
 
 			<section className="space-y-3">
 				<h2 className="font-semibold text-[17px]">{tx("安装", "Install")}</h2>
-				<InstallCommand command="npm i @pawkit/ui" />
-				<p className="pt-2 text-[13px] text-fg-3">
-					{tx(
-						"想改源码？用 shadcn 把它复制进你的项目：",
-						"Want to edit the source? Copy it into your project with shadcn:",
-					)}
-				</p>
-				<InstallCommand name={entry.name} />
+				{activeTab === "html" ? (
+					<InstallCommand command="npm i @pawkit/elements" />
+				) : (
+					<>
+						<InstallCommand command="npm i @pawkit/ui" />
+						<p className="pt-2 text-[13px] text-fg-3">
+							{tx(
+								"需要直接改源码？用 shadcn 拉进项目即可：",
+								"Need to customize the internals? Pull the source in with shadcn:",
+							)}
+						</p>
+						<InstallCommand name={entry.name} />
+					</>
+				)}
 			</section>
 
 			{entry.name === "pixel-pup" && <PawPalLink />}

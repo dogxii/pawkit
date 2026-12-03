@@ -1,6 +1,8 @@
 import { Minus, Plus } from "lucide-react";
 import * as React from "react";
+import { playSound } from "@/registry/lib/sounds";
 import { cn } from "@/registry/lib/utils";
+import { RollingNumber } from "@/registry/ui/rolling-number";
 
 interface StepperProps {
 	value: number;
@@ -10,10 +12,11 @@ interface StepperProps {
 	step?: number;
 	/** Shown before the number, e.g. "Gap". */
 	label?: React.ReactNode;
+	sound?: boolean;
 	className?: string;
 }
 
-/** − 24 +  — the number rolls in the direction you pressed. Hold to repeat. */
+/** − 24 +  — each changed digit rolls in place. Hold to repeat, faster and faster. */
 function Stepper({
 	value,
 	onValueChange,
@@ -21,23 +24,23 @@ function Stepper({
 	max = Infinity,
 	step = 1,
 	label,
+	sound = true,
 	className,
 }: StepperProps) {
 	const latest = React.useRef(value);
 	latest.current = value;
-	const [dir, setDir] = React.useState<1 | -1 | 0>(0);
 	const timer = React.useRef<number | undefined>(undefined);
 
 	const bump = React.useCallback(
 		(d: 1 | -1) => {
 			const next = Math.min(max, Math.max(min, +(latest.current + d * step).toFixed(6)));
 			if (next === latest.current) return false;
-			setDir(d);
 			latest.current = next;
+			if (sound) playSound("tick");
 			onValueChange(next);
 			return true;
 		},
-		[max, min, step, onValueChange],
+		[max, min, step, sound, onValueChange],
 	);
 
 	const stop = React.useCallback(() => window.clearTimeout(timer.current), []);
@@ -76,6 +79,7 @@ function Stepper({
 				}}
 				onPointerUp={stop}
 				onPointerLeave={stop}
+				onPointerCancel={stop}
 				onKeyDown={(e) => {
 					if (e.key === "Enter" || e.key === " ") {
 						e.preventDefault();
@@ -87,15 +91,9 @@ function Stepper({
 			</button>
 			<span
 				aria-live="polite"
-				className="relative h-5 min-w-7 overflow-hidden text-center font-medium text-sm tabular-nums"
+				className="grid min-w-7 place-items-center px-0.5 font-medium text-sm"
 			>
-				<span
-					key={value}
-					className={cn("block", dir !== 0 && "animate-[pk-roll_260ms_var(--pk-spring)]")}
-					style={{ "--pk-roll-from": dir === 1 ? "60%" : "-60%" } as React.CSSProperties}
-				>
-					{value}
-				</span>
+				<RollingNumber value={value} format={{ useGrouping: false }} />
 			</span>
 			<button
 				type="button"
@@ -107,6 +105,7 @@ function Stepper({
 				}}
 				onPointerUp={stop}
 				onPointerLeave={stop}
+				onPointerCancel={stop}
 				onKeyDown={(e) => {
 					if (e.key === "Enter" || e.key === " ") {
 						e.preventDefault();

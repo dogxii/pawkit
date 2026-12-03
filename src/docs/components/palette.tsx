@@ -1,4 +1,14 @@
-import { ArrowRight, Copy, Footprints, Languages, Moon, Sun, Volume2, VolumeX } from "lucide-react";
+import {
+	ArrowRight,
+	Copy,
+	Footprints,
+	Languages,
+	Moon,
+	Sparkles,
+	Sun,
+	Volume2,
+	VolumeX,
+} from "lucide-react";
 import * as React from "react";
 import { useNavigate } from "react-router-dom";
 import { setSoundEnabled, useSoundEnabled } from "@/registry/lib/sounds";
@@ -14,6 +24,7 @@ import {
 } from "@/registry/ui/command";
 import { toast } from "@/registry/ui/toast";
 import { describe, groupName, setLang, tx, useLang } from "../i18n";
+import { copyUrlText } from "./code";
 import { GithubMark } from "./logo";
 import { PupContext } from "./pup";
 import { setDark, useDark } from "./theme";
@@ -102,6 +113,24 @@ export function SitePalette({
 						{pup.follow
 							? tx("让小狗待着", "Let the pup stay")
 							: tx("让小狗跟着鼠标", "Let the pup follow the cursor")}
+					</CommandItem>
+					<CommandItem
+						value="ai agent llms prompt skill 复制给 AI 提示词"
+						onSelect={run(() => {
+							copyUrlText("/llms.txt");
+							toast.success(tx("已复制 AI 文档 (llms.txt)", "Copied llms.txt for AI"));
+						})}
+					>
+						<Sparkles /> {tx("复制给 AI (llms.txt)", "Copy for AI (llms.txt)")}
+					</CommandItem>
+					<CommandItem
+						value="skill agent claude cursor install 安装技能"
+						onSelect={run(() => {
+							navigator.clipboard.writeText("npx skills add dogxii/pawkit");
+							toast.success(tx("已复制 Skill 安装命令", "Skill command copied"));
+						})}
+					>
+						<Copy /> {tx("复制 Skill 安装命令", "Copy skill install command")}
 					</CommandItem>
 					<CommandItem
 						value="install theme copy 安装 复制"

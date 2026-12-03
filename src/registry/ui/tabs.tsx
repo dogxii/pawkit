@@ -45,6 +45,7 @@ function TabsList({
 		<TabsPrimitive.List
 			ref={ref}
 			data-variant={variant}
+			data-measured={box ? "" : undefined}
 			className={cn(
 				"group/tabs relative inline-flex items-center",
 				variant === "pill"
@@ -79,6 +80,8 @@ function TabsTrigger({ className, ...props }: React.ComponentProps<typeof TabsPr
 				"relative z-10 inline-flex items-center gap-1.5 font-medium text-fg-2 text-sm outline-none transition-colors duration-200",
 				"hover:text-fg data-[state=active]:text-fg [&_svg]:size-4",
 				"group-data-[variant=line]/tabs:h-9 group-data-[variant=pill]/tabs:h-7 group-data-[variant=pill]/tabs:rounded-[7px] group-data-[variant=pill]/tabs:px-3.5 group-data-[variant=pill]/tabs:text-[13px]",
+				"group-data-[variant=pill]/tabs:group-not-data-[measured]/tabs:data-[state=active]:bg-raised group-data-[variant=pill]/tabs:group-not-data-[measured]/tabs:data-[state=active]:shadow-card",
+				"group-data-[variant=line]/tabs:group-not-data-[measured]/tabs:data-[state=active]:shadow-[inset_0_-2px_0_var(--pk-fg)]",
 				"focus-visible:outline-2 focus-visible:outline-accent",
 				className,
 			)}

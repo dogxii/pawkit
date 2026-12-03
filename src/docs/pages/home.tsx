@@ -1,4 +1,4 @@
-import { ArrowRight, Plus, Search } from "lucide-react";
+import { ArrowRight, Check, Plus, Search, Sparkles } from "lucide-react";
 import * as React from "react";
 import { Link } from "react-router-dom";
 import { cn } from "@/registry/lib/utils";
@@ -14,7 +14,7 @@ import { Switch } from "@/registry/ui/switch";
 import { Tabs, TabsList, TabsTrigger } from "@/registry/ui/tabs";
 import { toast } from "@/registry/ui/toast";
 import { Tuner, TunerColor, TunerNumber, TunerSection, TunerToggle } from "@/registry/ui/tuner";
-import { InstallCommand } from "../components/code";
+import { adaptPm, copyUrlText, InstallCommand, useCopy, usePm } from "../components/code";
 import { PawMark } from "../components/logo";
 import { PaletteContext } from "../components/palette";
 import { setDark, useDark } from "../components/theme";
@@ -99,14 +99,25 @@ function ThemeTuner() {
 }
 
 function Controls() {
-	const [range, setRange] = React.useState("Week");
+	const [range, setRange] = React.useState(tx("周", "Week"));
 	const [gap, setGap] = React.useState(24);
 	return (
 		<div className="flex w-full max-w-72 flex-col items-center gap-5">
-			<SegmentedControl value={range} onValueChange={setRange} options={["Day", "Week", "Month"]} />
-			<Stepper label="Gap" value={gap} onValueChange={setGap} min={0} max={96} step={4} />
+			<SegmentedControl
+				value={range}
+				onValueChange={setRange}
+				options={[tx("日", "Day"), tx("周", "Week"), tx("月", "Month")]}
+			/>
+			<Stepper
+				label={tx("间距", "Gap")}
+				value={gap}
+				onValueChange={setGap}
+				min={0}
+				max={96}
+				step={4}
+			/>
 			<div className="flex w-full items-center gap-4 rounded-2xl bg-surface p-3.5 shadow-card">
-				<Slider defaultValue={[64]} aria-label="Volume" />
+				<Slider defaultValue={[64]} aria-label={tx("音量", "Volume")} />
 				<Switch defaultChecked aria-label="On" />
 			</div>
 		</div>
@@ -152,13 +163,52 @@ function Overlays() {
 					variant="surface"
 					onClick={() =>
 						toast.success(tx("已保存", "Saved"), {
-							description: tx("所有更改已同步到云端", "All changes synced to the cloud"),
+							description: tx("更改已同步至云端", "Changes synced to the cloud"),
 						})
 					}
 				>
 					{tx("通知", "Toast")}
 				</Button>
 			</div>
+		</div>
+	);
+}
+
+function AgentBar() {
+	const pm = usePm();
+	const skillCmd = adaptPm("npx skills add dogxii/pawkit", pm);
+	const { copied: skillCopied, copy: copySkill } = useCopy();
+	const [aiCopied, setAiCopied] = React.useState(false);
+
+	const copyForAI = async () => {
+		await copyUrlText("/llms.txt");
+		setAiCopied(true);
+		window.setTimeout(() => setAiCopied(false), 1600);
+	};
+
+	return (
+		<div className="mt-4 flex flex-wrap items-center justify-center gap-x-2.5 gap-y-1 text-[12.5px] text-fg-3">
+			<button
+				type="button"
+				onClick={copyForAI}
+				className="inline-flex items-center gap-1 transition-colors hover:text-fg"
+			>
+				{aiCopied ? <Check className="size-3.5 text-success" /> : <Sparkles className="size-3.5" />}
+				{aiCopied ? tx("已复制给 AI", "Copied for AI") : tx("复制给 AI", "Copy for AI")}
+			</button>
+			<span aria-hidden>·</span>
+			<button
+				type="button"
+				onClick={() => copySkill(skillCmd)}
+				className="inline-flex items-center gap-1 font-mono text-[12px] transition-colors hover:text-fg"
+			>
+				{skillCopied && <Check className="size-3.5 text-success" />}
+				{skillCmd}
+			</button>
+			<span aria-hidden>·</span>
+			<a href="/llms.txt" className="transition-colors hover:text-fg">
+				llms.txt
+			</a>
 		</div>
 	);
 }
@@ -172,16 +222,15 @@ export function Home() {
 					PawKit
 				</h1>
 				<p className="mt-4 text-balance text-[16px] text-fg-2 sm:text-[17px]">
-					{tx("安静、柔软、有手感的 React 组件。", "Quiet, soft, tactile React components.")}
-					<wbr />
-					{tx("代码归你。", " You own the code.")}
+					{tx("安静、柔软、有手感的界面组件。", "Quiet, soft, tactile UI components.")}
 				</p>
 				<div className="mt-8 flex w-full max-w-[320px] flex-col items-stretch gap-2.5 sm:w-auto sm:max-w-none sm:flex-row sm:items-center">
 					<Button variant="solid" size="lg" asChild>
 						<Link to="/docs">{tx("开始使用", "Get started")}</Link>
 					</Button>
-					<InstallCommand command="npm i @pawkit/ui" className="h-11 sm:w-60" />
+					<InstallCommand command="npm i @pawkit/ui" className="h-11 sm:w-68" />
 				</div>
+				<AgentBar />
 			</section>
 
 			<section className="grid grid-cols-1 gap-3 md:grid-cols-6 lg:grid-cols-12">
@@ -213,8 +262,8 @@ export function Home() {
 				<Cell to="empty-state" label="Empty State" className="md:col-span-3 lg:col-span-4">
 					<Card className="w-64 p-0">
 						<EmptyState
-							title={tx("书签文件夹是空的", "No bookmarks yet")}
-							description={tx("把喜欢的页面拖进来。", "Drag the pages you love in here.")}
+							title={tx("还没有书签", "No bookmarks yet")}
+							description={tx("把常看的页面收进来。", "Save the pages you come back to.")}
 							action={
 								<Button size="sm" variant="primary">
 									<Plus /> {tx("添加", "Add")}

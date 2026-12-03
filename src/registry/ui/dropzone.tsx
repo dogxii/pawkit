@@ -8,6 +8,7 @@ interface DropzoneProps {
 	/** Upload the file and report progress 0–1. Without it, a fake upload runs (handy for demos). */
 	upload?: Upload;
 	onComplete?: (file: File) => void;
+	onError?: (error: unknown) => void;
 	accept?: string;
 	title?: React.ReactNode;
 	hint?: React.ReactNode;
@@ -35,6 +36,7 @@ const fakeUpload: Upload = (_file, onProgress, signal) =>
 function Dropzone({
 	upload = fakeUpload,
 	onComplete,
+	onError,
 	accept = "image/*",
 	title = "Drop an image to upload",
 	hint = "or browse — JPG, PNG, HEIC up to 25 MB",
@@ -42,25 +44,44 @@ function Dropzone({
 }: DropzoneProps) {
 	const input = React.useRef<HTMLInputElement>(null);
 	const ctrl = React.useRef<AbortController | null>(null);
+	const urlRef = React.useRef<string | null>(null);
 	const [over, setOver] = React.useState(false);
 	const [state, setState] = React.useState<
-		{ kind: "idle" } | { kind: "uploading" | "done"; url: string; progress: number; name: string }
+		| { kind: "idle" }
+		| {
+				kind: "uploading" | "done" | "error";
+				url: string | null;
+				progress: number;
+				name: string;
+		  }
 	>({ kind: "idle" });
+
+	const revoke = React.useCallback(() => {
+		if (urlRef.current) {
+			URL.revokeObjectURL(urlRef.current);
+			urlRef.current = null;
+		}
+	}, []);
 
 	const reset = React.useCallback(() => {
 		ctrl.current?.abort();
-		setState((s) => {
-			if (s.kind !== "idle") URL.revokeObjectURL(s.url);
-			return { kind: "idle" };
-		});
-	}, []);
+		revoke();
+		setState({ kind: "idle" });
+	}, [revoke]);
 
-	React.useEffect(() => () => ctrl.current?.abort(), []);
+	React.useEffect(
+		() => () => {
+			ctrl.current?.abort();
+			revoke();
+		},
+		[revoke],
+	);
 
 	const start = async (file?: File) => {
 		if (!file) return;
 		reset();
-		const url = URL.createObjectURL(file);
+		const url = file.type.startsWith("image/") ? URL.createObjectURL(file) : null;
+		urlRef.current = url;
 		const c = new AbortController();
 		ctrl.current = c;
 		setState({ kind: "uploading", url, progress: 0, name: file.name });
@@ -72,8 +93,10 @@ function Dropzone({
 			);
 			setState((s) => (s.kind === "uploading" ? { ...s, kind: "done", progress: 1 } : s));
 			onComplete?.(file);
-		} catch {
-			/* aborted or failed: stay where reset() put us */
+		} catch (err) {
+			if (c.signal.aborted) return;
+			setState((s) => (s.kind === "uploading" ? { ...s, kind: "error" } : s));
+			onError?.(err);
 		}
 	};
 
@@ -91,7 +114,9 @@ function Dropzone({
 				e.preventDefault();
 				setOver(true);
 			}}
-			onDragLeave={() => setOver(false)}
+			onDragLeave={(e) => {
+				if (!e.currentTarget.contains(e.relatedTarget as Node)) setOver(false);
+			}}
 			onDrop={(e) => {
 				e.preventDefault();
 				setOver(false);
@@ -133,21 +158,25 @@ function Dropzone({
 				</button>
 			) : (
 				<div className="relative aspect-[4/3] w-full overflow-hidden rounded-xl bg-fill">
-					<img
-						src={state.url}
-						alt=""
-						className="absolute inset-0 size-full scale-105 object-cover opacity-70 blur-xl saturate-50"
-					/>
-					<img
-						src={state.url}
-						alt={state.name}
-						className="absolute inset-0 size-full object-cover transition-[mask-position] duration-150"
-						style={{
-							maskImage: "linear-gradient(to bottom, #000 45%, transparent 55%)",
-							maskSize: "100% 220%",
-							maskPosition: `0 ${100 - pct}%`,
-						}}
-					/>
+					{state.url && (
+						<>
+							<img
+								src={state.url}
+								alt=""
+								className="absolute inset-0 size-full scale-105 object-cover opacity-70 blur-xl saturate-50"
+							/>
+							<img
+								src={state.url}
+								alt={state.name}
+								className="absolute inset-0 size-full object-cover transition-[mask-position] duration-150"
+								style={{
+									maskImage: "linear-gradient(to bottom, #000 45%, transparent 55%)",
+									maskSize: "100% 220%",
+									maskPosition: `0 ${100 - pct}%`,
+								}}
+							/>
+						</>
+					)}
 					<div className="absolute right-2 bottom-2 left-2 flex items-center gap-2">
 						<span className="min-w-0 flex-1 truncate rounded-full bg-black/35 px-2.5 py-1 font-medium text-[12px] text-white backdrop-blur-md">
 							{state.name}
@@ -155,10 +184,20 @@ function Dropzone({
 						<span
 							className={cn(
 								"grid h-6 min-w-11 place-items-center rounded-full px-2 font-medium text-[12px] tabular-nums backdrop-blur-md transition-colors duration-300",
-								state.kind === "done" ? "bg-success text-white" : "bg-black/35 text-white",
+								state.kind === "done"
+									? "bg-success text-white"
+									: state.kind === "error"
+										? "bg-danger text-white"
+										: "bg-black/35 text-white",
 							)}
 						>
-							{state.kind === "done" ? <Check className="size-3.5 animate-pk-in" /> : `${pct}%`}
+							{state.kind === "done" ? (
+								<Check className="size-3.5 animate-pk-in" />
+							) : state.kind === "error" ? (
+								"Failed"
+							) : (
+								`${pct}%`
+							)}
 						</span>
 					</div>
 					<button

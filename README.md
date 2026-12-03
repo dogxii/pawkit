@@ -6,9 +6,9 @@
 
 Dogxi 的 UI 组件库 · **[ui.dogxi.me](https://ui.dogxi.me)**
 
-安静、柔软、有手感的 React 组件。npm 包直接用，或者用 shadcn 把源码复制进项目。
+安静、柔软、有手感的界面组件。npm 装包即用，也能用 shadcn 把源码拷进项目。
 
-Quiet, soft, tactile React components. Install from npm, or copy the source in with shadcn.
+Quiet, soft, tactile UI components. Install from npm, or copy the source in with shadcn.
 
 [English](#english) · 中文
 
@@ -43,14 +43,20 @@ npx shadcn@latest add https://ui.dogxi.me/r/theme.json    # 设计 token
 npx shadcn@latest add https://ui.dogxi.me/r/switch.json   # 任意组件
 ```
 
+不用 React（Astro、原生 HTML、Vue、Svelte…）？用 [`@pawkit/elements`](./packages/elements)：
+
+```bash
+npm i @pawkit/elements
+```
+
 ## 组件
 
 | 分组 | 组件 |
 | --- | --- |
-| 控件 | Button · Juicy Button · Switch · Segmented Control · Stepper · Slider · Input · Kbd |
+| 控件 | Button · Juicy Button · Switch · Checkbox · Segmented Control · Stepper · Slider · Input · Select · Kbd |
 | 展示 | Card · List · Tabs · Avatar · Empty State |
 | 浮层 | Tooltip · Toast · Popover · Menu · Dialog · Sheet · Command |
-| 手感 | Fluid Hover · Dropzone · Tuner · Sounds · Pixel Pup |
+| 手感 | Fluid Hover · Rolling Number · Dropzone · Tuner · Sounds · Pixel Pup |
 
 ## Pixel Pup
 
@@ -74,9 +80,10 @@ PawKit 的设计品味来自我 X 上 175 条收藏，蒸馏成了 [DESIGN.md](.
 
 ```bash
 bun install
-bun dev              # 文档站
-bun run build        # registry → public/r，文档站 → dist
-bun run package:build  # npm 包 → packages/ui/dist
+bun dev                 # 文档站
+bun run build           # registry → public/r，文档站 → dist
+bun run package:build   # npm 包 → packages/ui/dist
+bun run elements:build  # 无框架包 → packages/elements/dist
 ```
 
 ```
@@ -85,16 +92,18 @@ src/
   registry/ui/*.tsx     组件源码，即用户拿到的代码
   registry/lib/         cn、sounds
   registry/registry.ts  组件清单
+  elements/             无框架 CSS 类与自定义元素
   docs/                 文档站 ui.dogxi.me
 scripts/build-registry.ts   registry、Markdown 文档、llms.txt、skill
 scripts/build-package.ts    npm 包 @pawkit/ui（同一份源码）
+scripts/build-elements.ts   npm 包 @pawkit/elements
 ```
 
 新增组件：写 `src/registry/ui/x.tsx` → 在 `registry.ts` 登记 → 写 `src/docs/demos/x.tsx`。
 
 ## English
 
-PawKit is Dogxi's UI kit: 25 components for React 19 + Tailwind CSS v4, built on Radix. Use it from npm or copy the source in with shadcn. Its taste was distilled from 175 bookmarked UI posts into [DESIGN.md](./DESIGN.md): remove what can be removed, layer with gray instead of borders, one accent color, motion with weight, no slop.
+PawKit is Dogxi's UI kit: 28 components for React 19 + Tailwind CSS v4, built on Radix — plus [`@pawkit/elements`](./packages/elements) (~4 KB gzipped) for Astro, plain HTML, Vue, Svelte, or anywhere without React. Use it from npm or copy the source in with shadcn. Its taste was distilled from 175 bookmarked UI posts into [DESIGN.md](./DESIGN.md): remove what can be removed, layer with gray instead of borders, one accent color, motion with weight, no slop.
 
 ```bash
 npm i @pawkit/ui

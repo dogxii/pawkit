@@ -21,8 +21,8 @@ export default function DialogDemo() {
 				<DialogTitle>{tx("删除「PawKit」？", "Delete “PawKit”?")}</DialogTitle>
 				<DialogDescription>
 					{tx(
-						"项目里的 25 个组件会一起消失。这个操作无法撤销。",
-						"All 25 components go with it. This can’t be undone.",
+						"里面的组件与配置都会一并清空，无法撤销。",
+						"Everything inside goes with it. This can’t be undone.",
 					)}
 				</DialogDescription>
 				<DialogFooter>

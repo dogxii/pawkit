@@ -1,5 +1,5 @@
 import { Avatar as AvatarPrimitive } from "radix-ui";
-import type * as React from "react";
+import * as React from "react";
 import { cn } from "@/registry/lib/utils";
 
 const TINTS = ["#0a7cff", "#30c25a", "#ff9f0a", "#ff375f", "#5e5ce6", "#64d2ff", "#bf5af2"];
@@ -52,12 +52,13 @@ function AvatarGroup({
 	size = 32,
 }: {
 	className?: string;
-	children: React.ReactElement<AvatarProps>[];
+	children: React.ReactNode;
 	max?: number;
 	size?: number;
 }) {
-	const shown = max ? children.slice(0, max) : children;
-	const rest = children.length - shown.length;
+	const all = React.Children.toArray(children).filter(React.isValidElement<Partial<AvatarProps>>);
+	const shown = max ? all.slice(0, max) : all;
+	const rest = all.length - shown.length;
 	return (
 		<div data-slot="avatar-group" className={cn("group/av flex items-center", className)}>
 			{shown.map((child, i) => (
@@ -66,7 +67,7 @@ function AvatarGroup({
 					className="ml-(--ov) flex rounded-full shadow-[0_0_0_2px_var(--pk-surface)] transition-[margin] duration-300 ease-spring first:ml-0 group-hover/av:ml-[calc(var(--ov)+8px)] group-hover/av:first:ml-0"
 					style={{ "--ov": `${-size * 0.3}px`, zIndex: shown.length - i } as React.CSSProperties}
 				>
-					{child}
+					{child.props.size === undefined ? React.cloneElement(child, { size }) : child}
 				</span>
 			))}
 			{rest > 0 && (

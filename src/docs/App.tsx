@@ -1,6 +1,7 @@
-import { Moon, Search, Sun } from "lucide-react";
+import { Moon, Search, Sun, Volume2, VolumeX } from "lucide-react";
 import * as React from "react";
 import { Link, NavLink, Route, Routes, useLocation } from "react-router-dom";
+import { setSoundEnabled, useSoundEnabled } from "@/registry/lib/sounds";
 import { components, GROUPS } from "@/registry/registry";
 import { Button } from "@/registry/ui/button";
 import { FluidHover, FluidItem } from "@/registry/ui/fluid-hover";
@@ -20,6 +21,7 @@ import { Home } from "./pages/home";
 function Header() {
 	const dark = useDark();
 	const lang = useLang();
+	const sound = useSoundEnabled();
 	const { pathname } = useLocation();
 	const section =
 		pathname === "/docs" ? "intro" : pathname.startsWith("/docs/") ? "components" : undefined;
@@ -48,6 +50,27 @@ function Header() {
 						<a href="https://github.com/dogxii/pawkit" aria-label="GitHub">
 							<GithubMark />
 						</a>
+					</Button>
+				</Tooltip>
+				<Tooltip
+					content={sound ? tx("关闭音效", "Mute sounds") : tx("开启音效", "Enable sounds")}
+					side="bottom"
+				>
+					<Button
+						variant="ghost"
+						size="icon"
+						onClick={() => setSoundEnabled(!sound)}
+						aria-label={sound ? tx("关闭音效", "Mute sounds") : tx("开启音效", "Enable sounds")}
+						className="hidden sm:inline-flex"
+					>
+						<span className="relative size-4">
+							<Volume2
+								className={`absolute inset-0 transition-[scale,opacity] duration-300 ease-spring ${sound ? "" : "scale-50 opacity-0"}`}
+							/>
+							<VolumeX
+								className={`absolute inset-0 transition-[scale,opacity] duration-300 ease-spring ${sound ? "scale-50 opacity-0" : "opacity-60"}`}
+							/>
+						</span>
 					</Button>
 				</Tooltip>
 				<Tooltip content={lang === "zh" ? "English" : "中文"} side="bottom">
@@ -94,7 +117,7 @@ function SearchButton() {
 			>
 				<Search className="size-3.5" />
 				{tx("搜索", "Search")}
-				<Kbd className="ml-auto bg-surface">⌘K</Kbd>
+				<Kbd className="ml-auto bg-raised">⌘K</Kbd>
 			</button>
 			<Button
 				variant="ghost"

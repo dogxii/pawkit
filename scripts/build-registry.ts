@@ -7,6 +7,7 @@
  */
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { join } from "node:path";
+import { ELEMENTS_SNIPPETS } from "../src/docs/elements-snippets";
 import { localize, toNpm } from "../src/docs/localize";
 import { type Group, registry } from "../src/registry/registry";
 
@@ -128,7 +129,7 @@ npm i @pawkit/elements
 
 <button class="pk-button" data-variant="primary">Save</button>  <!-- variants: primary secondary solid surface ghost danger; data-size: sm lg icon icon-sm -->
 <div class="pk-card">…</div>  <div class="pk-list"><a class="pk-list-item" href="…">Row</a></div>
-<input class="pk-input">  <input type="checkbox" role="switch" class="pk-switch">  <kbd class="pk-kbd">⌘K</kbd>  <img class="pk-avatar">
+<input class="pk-input">  <input type="checkbox" role="switch" class="pk-switch">  <input type="checkbox" class="pk-checkbox">  <kbd class="pk-kbd">⌘K</kbd>  <img class="pk-avatar">
 
 <pk-segmented><button data-active>Day</button><button>Week</button></pk-segmented>   <!-- links: aria-current; data-variant="line"; role="tablist" + aria-controls -->
 <pk-fluid><a href="/a">A</a><a href="/b">B</a></pk-fluid>                             <!-- gliding hover highlight -->
@@ -180,6 +181,9 @@ for (const item of registry) {
 	// Markdown page for agents.
 	const demo = await read(join(SRC, "docs/demos", `${item.name}.tsx`));
 	const usage = USAGE[item.name] ?? (demo ? toNpm(rewrite(localize(demo, "en"))).trim() : null);
+	const htmlUsage = ELEMENTS_SNIPPETS[item.name]
+		? localize(ELEMENTS_SNIPPETS[item.name], "en").trim()
+		: null;
 	const lang = item.type === "registry:style" ? "css" : "tsx";
 	const md = [
 		`# ${item.title}`,
@@ -198,6 +202,7 @@ for (const item of registry) {
 			: "",
 		"",
 		usage ? `## Usage\n\n\`\`\`${lang}\n${usage}\n\`\`\`\n` : "",
+		htmlUsage ? `## Without React (@pawkit/elements)\n\n\`\`\`html\n${htmlUsage}\n\`\`\`\n` : "",
 		"## Source",
 		"",
 		"Same code as in the npm package; this is what shadcn copies in.",

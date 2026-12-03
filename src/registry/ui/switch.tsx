@@ -1,12 +1,22 @@
 import { Switch as SwitchPrimitive } from "radix-ui";
 import type * as React from "react";
+import { playSound } from "@/registry/lib/sounds";
 import { cn } from "@/registry/lib/utils";
 
 /** iOS-style switch. The thumb stretches while pressed, then springs into place. */
-function Switch({ className, ...props }: React.ComponentProps<typeof SwitchPrimitive.Root>) {
+function Switch({
+	className,
+	sound = true,
+	onCheckedChange,
+	...props
+}: React.ComponentProps<typeof SwitchPrimitive.Root> & { sound?: boolean }) {
 	return (
 		<SwitchPrimitive.Root
 			data-slot="switch"
+			onCheckedChange={(v) => {
+				if (sound) playSound(v ? "toggleOn" : "toggleOff");
+				onCheckedChange?.(v);
+			}}
 			className={cn(
 				"group relative inline-flex h-[26px] w-[44px] shrink-0 cursor-pointer items-center rounded-full p-[2px]",
 				"bg-fg/12 transition-colors duration-200 ease-pk data-[state=checked]:bg-success",

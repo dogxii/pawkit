@@ -49,7 +49,7 @@ export function place(
 	el.style.left = `${Math.round(left)}px`;
 	el.style.top = `${Math.round(top)}px`;
 	el.style.transformOrigin = `${Math.round(a.left + a.width / 2 - left)}px ${actual === "top" ? h : 0}px`;
-	el.dataset.side = actual;
+	el.dataset.placedSide = actual;
 }
 
 /** HTMLElement in the browser, a stub on the server, so importing never crashes during SSR. */

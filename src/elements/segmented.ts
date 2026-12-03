@@ -14,7 +14,10 @@ import { Base, define, itemValue, SELECTED } from "./shared";
 export class PkSegmented extends Base {
 	#indicator = Object.assign(document.createElement("span"), { className: "pk-indicator" });
 	#ro = new ResizeObserver(() => this.#measure());
-	#mo = new MutationObserver(() => this.#measure());
+	#mo = new MutationObserver((records) => {
+		if (records.some((r) => r.type === "childList")) this.#syncItems();
+		this.#measure();
+	});
 	#raf = 0;
 
 	get items(): HTMLElement[] {
@@ -47,22 +50,27 @@ export class PkSegmented extends Base {
 		return this.getAttribute("role") === "tablist";
 	}
 
-	connectedCallback() {
-		this.#indicator.setAttribute("aria-hidden", "true");
-		if (this.#indicator.parentNode !== this) this.prepend(this.#indicator);
+	#syncItems() {
 		if (this.#managed) {
-			if (!this.#tabs) this.setAttribute("role", "radiogroup");
-			const initial = this.selected ?? this.items[0];
 			for (const i of this.items) {
 				(i as HTMLButtonElement).type = "button";
 				i.setAttribute("role", this.#tabs ? "tab" : "radio");
 			}
-			this.#select(initial, false);
+		}
+		for (const i of this.items) this.#ro.observe(i);
+	}
+
+	connectedCallback() {
+		this.#indicator.setAttribute("aria-hidden", "true");
+		if (this.#indicator.parentNode !== this) this.prepend(this.#indicator);
+		this.#ro.observe(this);
+		this.#syncItems();
+		if (this.#managed) {
+			if (!this.#tabs) this.setAttribute("role", "radiogroup");
+			this.#select(this.selected ?? this.items[0], false);
 			this.addEventListener("click", this.#onClick);
 			this.addEventListener("keydown", this.#onKey);
 		}
-		this.#ro.observe(this);
-		for (const i of this.items) this.#ro.observe(i);
 		this.#mo.observe(this, {
 			subtree: true,
 			childList: true,

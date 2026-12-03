@@ -11,12 +11,16 @@ function detect(): Lang {
 		const saved = localStorage.getItem(KEY);
 		if (saved === "zh" || saved === "en") return saved;
 	} catch {}
-	return navigator.language.toLowerCase().startsWith("zh") ? "zh" : "en";
+	return typeof navigator !== "undefined" && navigator.language?.toLowerCase().startsWith("zh")
+		? "zh"
+		: "en";
 }
 
 let lang: Lang = detect();
 const apply = () => {
-	document.documentElement.lang = lang === "zh" ? "zh-CN" : "en";
+	if (typeof document !== "undefined") {
+		document.documentElement.lang = lang === "zh" ? "zh-CN" : "en";
+	}
 };
 apply();
 

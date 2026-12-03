@@ -11,7 +11,7 @@ export default function ToastDemo() {
 			<Button
 				onClick={() =>
 					toast.success(tx("已保存", "Saved"), {
-						description: tx("所有更改已同步到云端", "All changes synced to the cloud"),
+						description: tx("更改已同步至云端", "Changes synced to the cloud"),
 					})
 				}
 			>

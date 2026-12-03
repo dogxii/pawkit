@@ -1,5 +1,6 @@
 import { Slider as SliderPrimitive } from "radix-ui";
-import type * as React from "react";
+import * as React from "react";
+import { playSound } from "@/registry/lib/sounds";
 import { cn } from "@/registry/lib/utils";
 
 /** A thick, calm track with a white thumb that grows a little while dragged. */
@@ -9,9 +10,13 @@ function Slider({
 	value,
 	min = 0,
 	max = 100,
+	sound = true,
+	onValueChange,
 	...props
-}: React.ComponentProps<typeof SliderPrimitive.Root>) {
+}: React.ComponentProps<typeof SliderPrimitive.Root> & { sound?: boolean }) {
 	const values = value ?? defaultValue ?? [min];
+	const lastTick = React.useRef(0);
+
 	return (
 		<SliderPrimitive.Root
 			data-slot="slider"
@@ -19,6 +24,16 @@ function Slider({
 			value={value}
 			min={min}
 			max={max}
+			onValueChange={(v) => {
+				if (sound) {
+					const now = performance.now();
+					if (now - lastTick.current > 50) {
+						lastTick.current = now;
+						playSound("tick");
+					}
+				}
+				onValueChange?.(v);
+			}}
 			className={cn(
 				"relative flex h-5 w-full touch-none select-none items-center data-[disabled]:opacity-40",
 				className,

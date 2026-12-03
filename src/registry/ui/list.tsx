@@ -1,5 +1,5 @@
 import { ChevronRight } from "lucide-react";
-import type * as React from "react";
+import * as React from "react";
 import { cn } from "@/registry/lib/utils";
 
 /** iOS-style grouped list. Rows are separated by an inset hairline that starts after the icon. */
@@ -42,6 +42,8 @@ interface ListItemProps extends Omit<React.ComponentProps<"button">, "title" | "
 	/** Any control on the right (Switch…). Rows with an accessory are not buttons. */
 	accessory?: React.ReactNode;
 	chevron?: boolean;
+	href?: string;
+	asChild?: boolean;
 }
 
 function ListItem({
@@ -50,6 +52,9 @@ function ListItem({
 	value,
 	accessory,
 	chevron = !accessory,
+	href,
+	asChild,
+	children,
 	className,
 	...props
 }: ListItemProps) {
@@ -69,11 +74,31 @@ function ListItem({
 		!accessory && "transition-colors duration-100 hover:bg-fill/60 active:bg-fill",
 		className,
 	);
-	return accessory ? (
-		<div data-slot="list-item" className={cls}>
-			{inner}
-		</div>
-	) : (
+	if (asChild && React.isValidElement<{ className?: string }>(children)) {
+		return React.cloneElement(
+			children,
+			{
+				"data-slot": "list-item",
+				className: cn(cls, children.props.className),
+			} as React.HTMLAttributes<HTMLElement>,
+			inner,
+		);
+	}
+	if (accessory) {
+		return (
+			<div data-slot="list-item" className={cls}>
+				{inner}
+			</div>
+		);
+	}
+	if (href) {
+		return (
+			<a href={href} data-slot="list-item" className={cls}>
+				{inner}
+			</a>
+		);
+	}
+	return (
 		<button type="button" data-slot="list-item" className={cls} {...props}>
 			{inner}
 		</button>

@@ -1,9 +1,10 @@
 import { Link } from "react-router-dom";
 import { components } from "@/registry/registry";
 import { CodeBlock, InstallCommand } from "../components/code";
-import { tx } from "../i18n";
+import { tx, useLang } from "../i18n";
 
 const link = "text-fg underline decoration-fg-3 underline-offset-4";
+const inlineCode = "font-mono text-[13px] text-fg";
 
 const REGISTRIES = `{
   "registries": {
@@ -17,10 +18,23 @@ export function Settings() {
   return <Switch defaultChecked aria-label="Wi-Fi" />;
 }`;
 
-const SKILL = `mkdir -p ~/.claude/skills/pawkit
-curl -o ~/.claude/skills/pawkit/SKILL.md https://ui.dogxi.me/skill.md`;
+const ELEMENTS_HTML = `<link rel="stylesheet" href="/node_modules/@pawkit/elements/pawkit.css" />
+<script type="module">import "@pawkit/elements";</script>
+
+<button class="pk-button" data-variant="primary">Save</button>
+<pk-segmented><button data-active>Day</button><button>Week</button></pk-segmented>
+
+<button class="pk-button" commandfor="hi" command="show-modal">Open</button>
+<dialog id="hi" class="pk-dialog" closedby="any">
+  <h2 class="pk-dialog-title">Hello</h2>
+</dialog>`;
+
+const SKILL = `npx skills add dogxii/pawkit
+# or manually for Claude Code:
+mkdir -p ~/.claude/skills/pawkit && curl -sL https://ui.dogxi.me/skill.md -o ~/.claude/skills/pawkit/SKILL.md`;
 
 export function GettingStarted() {
+	const lang = useLang();
 	return (
 		<article className="animate-pk-in space-y-10 text-[15px] text-fg-2 leading-relaxed">
 			<header className="space-y-2">
@@ -29,50 +43,44 @@ export function GettingStarted() {
 				</h1>
 				<p>
 					{tx(
-						"两种用法：装 npm 包直接 import，升级只要一行；或者用 shadcn 把源码复制进项目，代码归你，想怎么改就怎么改。",
-						"Two ways in: install the npm package and import, upgrades are one line; or copy the source into your project with shadcn and change it however you like.",
+						"React 项目可直接装包使用，也能用 shadcn 把源码拷进仓库自由修改；非 React 项目可以使用 @pawkit/elements。",
+						"Use the npm package in React, copy the source into your repo with shadcn, or drop in @pawkit/elements without React.",
 					)}
 				</p>
 			</header>
 
 			<section className="space-y-3">
 				<h2 className="font-semibold text-[17px] text-fg">{tx("安装", "Install")}</h2>
-				<p>{tx("需要 React 19 和 Tailwind CSS v4。", "Needs React 19 and Tailwind CSS v4.")}</p>
+				<p>{tx("需要 React 19 与 Tailwind CSS v4。", "Requires React 19 and Tailwind CSS v4.")}</p>
 				<InstallCommand command="npm i @pawkit/ui" />
 				<p>
-					{tx(
-						"在全局 CSS 里紧跟 Tailwind 引入样式：",
-						"Import the styles right after Tailwind in your global CSS:",
-					)}
+					{tx("在全局样式中紧跟 Tailwind 引入：", "Import the stylesheet right after Tailwind:")}
 				</p>
 				<CodeBlock lang="css" code={`@import "tailwindcss";\n@import "@pawkit/ui/styles.css";`} />
 				<p>
-					{tx("然后直接用，比如 ", "Then use anything, like ")}
+					{tx("直接引入组件即可，例如 ", "Import any component directly, such as ")}
 					<Link to="/docs/switch" className={link}>
 						Switch
 					</Link>
-					{tx(
-						`。目前共有 ${components.length} 个组件。`,
-						`. ${components.length} components so far.`,
-					)}
+					{tx(`（共 ${components.length} 个组件）：`, ` (${components.length} components):`)}
 				</p>
 				<CodeBlock code={USAGE} />
 				<p>
 					{tx(
-						'深色模式：给 <html> 加 class="dark"。换主题：覆盖 --pk-accent 和 --pk-radius。',
-						'Dark mode: add class="dark" to <html>. Retheme by overriding --pk-accent and --pk-radius.',
+						'深色模式：在 <html> 上添加 class="dark"。自定义主题：覆盖 --pk-accent 与 --pk-radius。',
+						'Dark mode: add class="dark" on <html>. Retheme by overriding --pk-accent and --pk-radius.',
 					)}
 				</p>
 			</section>
 
 			<section className="space-y-3">
 				<h2 className="font-semibold text-[17px] text-fg">
-					{tx("想改源码：用 shadcn", "Own the source: shadcn")}
+					{tx("拷贝源码：shadcn", "Copy the source: shadcn")}
 				</h2>
 				<p>
 					{tx(
-						"组件会被复制进 components/ui，变成你自己的代码。先装主题 token，再按需添加：",
-						"Components get copied into components/ui and become your code. Install the theme tokens, then add what you need:",
+						"先拉取主题 token，再按需把组件源码放进 components/ui 自行定制：",
+						"Add the theme tokens once, then pull any component into components/ui to customize freely:",
 					)}
 				</p>
 				<InstallCommand name="theme" />
@@ -81,15 +89,31 @@ export function GettingStarted() {
 			</section>
 
 			<section className="space-y-3">
-				<h2 className="font-semibold text-[17px] text-fg">{tx("小狗", "The pup")}</h2>
+				<h2 className="font-semibold text-[17px] text-fg">
+					{tx("无框架方案：@pawkit/elements", "Without React: @pawkit/elements")}
+				</h2>
 				<p>
-					{tx("想让你的网站也住一只？", "Want one living on your site too? ")}
+					{tx(
+						"适用于 Astro、原生 HTML、Vue、Svelte 或浏览器扩展：同一套视觉语言，提供纯 CSS 组件类与约 4 KB 的轻量自定义元素，基于原生 <dialog> 与 [popover] 渐进增强。",
+						"For Astro, plain HTML, Vue, Svelte, or browser extensions: the same tokens as plain CSS classes plus ~4 KB of light-DOM custom elements on top of native <dialog> and [popover].",
+					)}
+				</p>
+				<InstallCommand command="npm i @pawkit/elements" />
+				<CodeBlock lang="html" code={ELEMENTS_HTML} />
+			</section>
+
+			<section className="space-y-3">
+				<h2 className="font-semibold text-[17px] text-fg">
+					{tx("角落里的小狗", "The corner pup")}
+				</h2>
+				<p>
+					{tx("想在自己的网站角落也养一只？", "Want one resting in the corner of your site? ")}
 					<Link to="/docs/pixel-pup" className={link}>
 						Pixel Pup
 					</Link>
 					{tx(
-						" 可以换颜色、换成小猫、改叫声。",
-						" comes in different colors, can be a cat, and barks whatever you like.",
+						" 支持切换猫狗、更换毛色和自定义叫声。",
+						" switches between dog and cat, with custom coats and barks.",
 					)}
 				</p>
 				<CodeBlock
@@ -98,51 +122,52 @@ export function GettingStarted() {
 			</section>
 
 			<section className="space-y-3">
-				<h2 className="font-semibold text-[17px] text-fg">{tx("给 Agent", "For agents")}</h2>
+				<h2 className="font-semibold text-[17px] text-fg">{tx("配合 Agent 使用", "For agents")}</h2>
 				<p>
 					{tx(
-						"每个组件页右上角都有「复制给 AI」：安装命令、用法和完整源码，一次粘贴进对话。",
-						"Every component page has “Copy for AI” in the corner: install command, usage and full source, ready to paste.",
+						"每个组件页右上角都有「复制给 AI」，一键复制安装命令、用法示例与完整源码。",
+						"Every component page has “Copy for AI” in the top right — install command, usage, and full source in one paste.",
 					)}
 				</p>
-				<p>
-					{tx("在 ", "Register ")}
-					<code className="font-mono text-[13px] text-fg">{tx("components.json", "@pawkit")}</code>
-					{tx(" 里注册 ", " in ")}
-					<code className="font-mono text-[13px] text-fg">{tx("@pawkit", "components.json")}</code>
-					{tx(
-						"，之后你和 Agent 都能用短名字安装：",
-						" and both you and your agent can install by short name:",
-					)}
-				</p>
+				{lang === "zh" ? (
+					<p>
+						在 <code className={inlineCode}>components.json</code> 中配置{" "}
+						<code className={inlineCode}>@pawkit</code> 命名空间后，可直接用短名称添加组件：
+					</p>
+				) : (
+					<p>
+						Register <code className={inlineCode}>@pawkit</code> in{" "}
+						<code className={inlineCode}>components.json</code> to add components by short name:
+					</p>
+				)}
 				<CodeBlock code={REGISTRIES} lang="json" />
 				<CodeBlock code="npx shadcn@latest add @pawkit/button @pawkit/list" lang="bash" />
 				<p>
 					{tx(
-						"再接上 shadcn MCP，Agent 就能直接搜索、查看、安装 PawKit 的组件：",
-						"Add the shadcn MCP server and your agent can search, browse and install PawKit components on its own:",
+						"接入 shadcn MCP 后，Agent 可以自行检索、预览并安装组件：",
+						"Pair with the shadcn MCP server so agents can browse and install components directly:",
 					)}
 				</p>
 				<CodeBlock code="npx shadcn@latest mcp init --client claude" lang="bash" />
 				<p>
 					{tx(
-						"用 Claude Code？装上 PawKit skill，它会在写 UI 时自动遵守设计规则：",
-						"Using Claude Code? Install the PawKit skill and it follows the design rules whenever it builds UI:",
+						"安装 PawKit Skill，让 Agent 在编写界面时自动遵循这套设计规范：",
+						"Install the PawKit skill so agents follow these design rules whenever they build UI:",
 					)}
 				</p>
 				<CodeBlock code={SKILL} lang="bash" />
 				<p>
-					{tx("其他 Agent：", "Any other agent: ")}
+					{tx("纯文本文档：", "Plain-text docs: ")}
 					<a href="/llms.txt" className={link}>
 						/llms.txt
 					</a>
-					{tx(" 是索引，", " is the index, ")}
+					{tx("（目录索引）、", " (index), ")}
 					<a href="/llms-full.txt" className={link}>
 						/llms-full.txt
 					</a>
 					{tx(
-						" 是全部内容，任何组件页加上 .md 就是它的 Markdown 版。",
-						" has everything, and any component URL + .md gives its Markdown.",
+						"（全量合集），在任意组件路径后加 .md 即可读取单页 Markdown。",
+						" (full bundle), or append .md to any component URL.",
 					)}
 				</p>
 			</section>

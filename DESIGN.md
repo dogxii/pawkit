@@ -24,11 +24,14 @@ Quiet, soft, tactile. Light and airy by default, layered dark mode. Like an iOS 
 
 | Token | Light | Dark |
 | --- | --- | --- |
-| `bg` page | `#f5f5f7` | `#111111` |
-| `surface` cards | `#ffffff` | `#1a1a1a` |
-| `fill` inputs, tiles | `#ececef` | `#232323` |
-| `fill-hover` | `#e3e3e7` | `#2b2b2b` |
-| `fg` / `fg-2` / `fg-3` | `#111113` / `#6e6e73` / `#a1a1a6` | `#eeeeee` / `#a3a3a3` / `#6b6b6b` |
+| `bg` page | `#f9f9fb` | `#0e0e10` |
+| `stage` group / showcase | `#ffffff` | `#141417` |
+| `surface` cards | `#ffffff` | `#1a1a1e` |
+| `raised` popovers, thumbs | `#ffffff` | `#29292f` |
+| `fill` controls, tiles | `#f0f0f3` | `#222227` |
+| `fill-hover` | `#e7e8ed` | `#2a2a30` |
+| `field` / `field-focus` | `#f1f1f4` / `#f1f1f4` | `#222227` / `#26262c` |
+| `fg` / `fg-2` / `fg-3` | `#111113` / `#6e6e73` / `#a1a1a6` | `#f0f0f2` / `#a0a0a8` / `#6b6b73` |
 | `accent` | `#0a7cff` | `#2b8fff` |
 
 - Type: Inter (+ PingFang SC). 13px secondary, 14px body, 15px card titles, 20px+ titles (semibold, normal tracking).
@@ -38,4 +41,4 @@ Quiet, soft, tactile. Light and airy by default, layered dark mode. Like an iOS 
 
 ## Tailwind classes
 
-`bg-bg bg-surface bg-fill bg-raised text-fg text-fg-2 text-fg-3 bg-accent text-accent bg-accent-soft shadow-card shadow-float ease-spring ease-pk rounded-lg rounded-xl rounded-2xl`
+`bg-bg bg-stage bg-surface bg-fill bg-field bg-raised text-fg text-fg-2 text-fg-3 bg-accent text-accent bg-accent-soft shadow-card shadow-float ease-spring ease-pk rounded-lg rounded-xl rounded-2xl`

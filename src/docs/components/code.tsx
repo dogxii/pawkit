@@ -5,7 +5,55 @@ import { Button } from "@/registry/ui/button";
 import { Tooltip } from "@/registry/ui/tooltip";
 import { tx } from "../i18n";
 
-let highlighter: Promise<(code: string, lang: string) => string> | null = null;
+export type Pm = "npm" | "pnpm" | "bun";
+const PM_KEY = "pk-pm";
+const PM_ORDER: Pm[] = ["npm", "pnpm", "bun"];
+const pmListeners = new Set<() => void>();
+
+function readPm(): Pm {
+	try {
+		const v = localStorage.getItem(PM_KEY);
+		if (v === "npm" || v === "pnpm" || v === "bun") return v;
+	} catch {}
+	return "npm";
+}
+
+let currentPm: Pm = typeof window !== "undefined" ? readPm() : "npm";
+
+export function setPm(next: Pm) {
+	if (next === currentPm) return;
+	currentPm = next;
+	try {
+		localStorage.setItem(PM_KEY, next);
+	} catch {}
+	for (const l of pmListeners) l();
+}
+
+export function usePm(): Pm {
+	return React.useSyncExternalStore(
+		(cb) => {
+			pmListeners.add(cb);
+			return () => pmListeners.delete(cb);
+		},
+		() => currentPm,
+		() => "npm",
+	);
+}
+
+export function adaptPm(cmd: string, pm: Pm): string {
+	if (pm === "npm") return cmd;
+	if (cmd.startsWith("npm i ")) {
+		const pkg = cmd.slice(6);
+		return pm === "pnpm" ? `pnpm add ${pkg}` : `bun add ${pkg}`;
+	}
+	if (cmd.startsWith("npx ")) {
+		const rest = cmd.slice(4);
+		return pm === "pnpm" ? `pnpm dlx ${rest}` : `bunx ${rest}`;
+	}
+	return cmd;
+}
+
+let highlighter: Promise<(code: string, lang: string) => Promise<string>> | null = null;
 function getHighlighter() {
 	highlighter ??= Promise.all([
 		import("shiki/core"),
@@ -32,12 +80,18 @@ function getHighlighter() {
 				themes: [light.default, dark.default],
 				langs: [tsx.default, bash.default, css.default, json.default],
 			});
-			return (code: string, lang: string) =>
-				h.codeToHtml(code, {
+			let htmlLoaded = false;
+			return async (code: string, lang: string) => {
+				if (lang === "html" && !htmlLoaded) {
+					await h.loadLanguage((await import("shiki/langs/html.mjs")).default);
+					htmlLoaded = true;
+				}
+				return h.codeToHtml(code, {
 					lang,
 					themes: { light: "github-light", dark: "github-dark-dimmed" },
 					defaultColor: "light",
 				});
+			};
 		},
 	);
 	return highlighter;
@@ -51,6 +105,17 @@ export function useCopy() {
 		window.setTimeout(() => setCopied(false), 1400);
 	};
 	return { copied, copy };
+}
+
+/** Writes fetched text via a promise so Safari keeps the user gesture across the fetch. */
+export function copyUrlText(url: string) {
+	return navigator.clipboard.write([
+		new ClipboardItem({
+			"text/plain": fetch(url)
+				.then((r) => r.text())
+				.then((t) => new Blob([t], { type: "text/plain" })),
+		}),
+	]);
 }
 
 export function CopyButton({ text, className }: { text: string; className?: string }) {
@@ -91,7 +156,7 @@ export function CodeBlock({
 	const [html, setHtml] = React.useState<string | null>(null);
 	React.useEffect(() => {
 		let live = true;
-		getHighlighter().then((hl) => live && setHtml(hl(code.trim(), lang)));
+		getHighlighter().then((hl) => hl(code.trim(), lang).then((out) => live && setHtml(out)));
 		return () => {
 			live = false;
 		};
@@ -123,8 +188,12 @@ export function InstallCommand({
 	command?: string;
 	className?: string;
 }) {
+	const pm = usePm();
 	const origin = location.origin.includes("localhost") ? "https://ui.dogxi.me" : location.origin;
-	const cmd = command ?? `npx shadcn@latest add ${origin}/r/${name}.json`;
+	const raw = command ?? `npx shadcn@latest add ${origin}/r/${name}.json`;
+	const cmd = adaptPm(raw, pm);
+	const nextPm = PM_ORDER[(PM_ORDER.indexOf(pm) + 1) % PM_ORDER.length];
+
 	return (
 		<div
 			className={cn(
@@ -134,6 +203,15 @@ export function InstallCommand({
 		>
 			<span className="text-fg-3">$</span>
 			<span className="min-w-0 flex-1 truncate text-fg-2">{cmd}</span>
+			<Tooltip content={`${pm} → ${nextPm}`}>
+				<button
+					type="button"
+					onClick={() => setPm(nextPm)}
+					className="rounded-md px-1.5 py-0.5 font-sans font-medium text-[11px] text-fg-3 transition-colors hover:bg-fill hover:text-fg"
+				>
+					{pm}
+				</button>
+			</Tooltip>
 			<CopyButton text={cmd} />
 		</div>
 	);

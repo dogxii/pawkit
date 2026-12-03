@@ -38,6 +38,7 @@ Dark mode: `class="dark"` on `<html>`. Retheme by overriding `--pk-accent`, `--p
 
 <label class="pk-label">Name <input class="pk-input" /></label>
 <textarea class="pk-input"></textarea>
+<input type="checkbox" class="pk-checkbox" checked />
 <kbd class="pk-kbd">⌘K</kbd> <img class="pk-avatar" src="…" alt="" />
 ```
 

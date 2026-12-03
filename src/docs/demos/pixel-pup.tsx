@@ -37,8 +37,8 @@ export default function PixelPupDemo() {
 				</div>
 				<p className="max-w-64 text-center text-[13px] text-fg-3 leading-relaxed">
 					{tx(
-						"在这里改，右下角那只会跟着变。靠近它、点它，或者把它拖走。",
-						"Change it here and the one in the corner follows. Come close, pet it, or drag it away.",
+						"在这里调整，右下角那只也会跟着变。靠近看看、摸摸它，或者拖去别处。",
+						"Tweak it here and the one in the corner follows. Come close, pet it, or drag it around.",
 					)}
 				</p>
 			</div>

@@ -2,6 +2,7 @@ import { Command as CommandPrimitive } from "cmdk";
 import { Search } from "lucide-react";
 import { Dialog as DialogPrimitive } from "radix-ui";
 import * as React from "react";
+import { playSound } from "@/registry/lib/sounds";
 import { cn } from "@/registry/lib/utils";
 
 function Command({ className, ...props }: React.ComponentProps<typeof CommandPrimitive>) {
@@ -118,6 +119,10 @@ function CommandDialog({
 	open: boolean;
 	onOpenChange: (open: boolean) => void;
 }) {
+	React.useEffect(() => {
+		if (open) playSound("whoosh");
+	}, [open]);
+
 	return (
 		<DialogPrimitive.Root open={open} onOpenChange={onOpenChange}>
 			<DialogPrimitive.Portal>

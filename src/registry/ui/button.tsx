@@ -1,13 +1,13 @@
 import { cva, type VariantProps } from "class-variance-authority";
 import { Slot } from "radix-ui";
-import type * as React from "react";
+import * as React from "react";
 import { cn } from "@/registry/lib/utils";
 
 const buttonVariants = cva(
 	[
 		"relative inline-flex shrink-0 select-none items-center justify-center gap-1.5 whitespace-nowrap font-medium",
 		"transition-[transform,background-color,box-shadow,opacity] duration-150 ease-pk",
-		"active:scale-[0.97] active:duration-75 disabled:pointer-events-none disabled:opacity-40",
+		"active:scale-[0.97] active:duration-75 disabled:pointer-events-none disabled:opacity-40 aria-disabled:pointer-events-none aria-disabled:opacity-40",
 		"[&_svg]:size-4 [&_svg]:shrink-0",
 	],
 	{
@@ -49,26 +49,43 @@ function Button({
 	children,
 	...props
 }: ButtonProps) {
-	const Comp = asChild ? Slot.Root : "button";
+	const isDisabled = disabled || loading;
+	const inner = (content: React.ReactNode) =>
+		loading ? (
+			<>
+				<span className="invisible contents">{content}</span>
+				<span className="absolute inset-0 grid place-items-center">
+					<Spinner />
+				</span>
+			</>
+		) : (
+			content
+		);
+
+	if (asChild && React.isValidElement<{ children?: React.ReactNode }>(children)) {
+		return (
+			<Slot.Root
+				data-slot="button"
+				className={cn(buttonVariants({ variant, size }), className)}
+				aria-disabled={isDisabled || undefined}
+				aria-busy={loading || undefined}
+				{...props}
+			>
+				{React.cloneElement(children, undefined, inner(children.props.children))}
+			</Slot.Root>
+		);
+	}
+
 	return (
-		<Comp
+		<button
 			data-slot="button"
 			className={cn(buttonVariants({ variant, size }), className)}
-			disabled={disabled || loading}
+			disabled={isDisabled}
 			aria-busy={loading || undefined}
 			{...props}
 		>
-			{loading ? (
-				<>
-					<span className="invisible contents">{children}</span>
-					<span className="absolute inset-0 grid place-items-center">
-						<Spinner />
-					</span>
-				</>
-			) : (
-				children
-			)}
-		</Comp>
+			{inner(children)}
+		</button>
 	);
 }
 

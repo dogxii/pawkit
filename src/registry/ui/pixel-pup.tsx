@@ -1,4 +1,5 @@
 import * as React from "react";
+import { playSound } from "@/registry/lib/sounds";
 
 /* 16×11 sprites, facing right. b body · t tail · w belly · e ear · k eye · n nose · c closed eye */
 const DOG = {
@@ -164,6 +165,7 @@ const CAT: typeof DOG = {
 };
 
 type Pose = keyof typeof DOG;
+export type PupPose = Pose;
 export type PupSpecies = "dog" | "cat";
 
 export interface PupPalette {
@@ -268,6 +270,8 @@ interface PixelPupProps {
 	bark?: string;
 	/** Milliseconds of quiet before it dozes off. */
 	sleepAfter?: number;
+	/** localStorage key for remembering dragged spot, or false to disable. */
+	storageKey?: string | false;
 }
 
 /**
@@ -282,6 +286,7 @@ function PixelPup({
 	palette = species === "cat" ? "ginger" : "shiba",
 	bark,
 	sleepAfter = 20_000,
+	storageKey = STORE,
 }: PixelPupProps) {
 	const sprites = species === "cat" ? CAT : DOG;
 	const colors = React.useMemo(
@@ -333,9 +338,11 @@ function PixelPup({
 	// Mount: restore spot, listen to the cursor (rAF-throttled, no polling).
 	React.useEffect(() => {
 		let saved: { x: number; y: number } | null = null;
-		try {
-			saved = JSON.parse(localStorage.getItem(STORE) ?? "null");
-		} catch {}
+		if (storageKey) {
+			try {
+				saved = JSON.parse(localStorage.getItem(storageKey) ?? "null");
+			} catch {}
+		}
 		place(clamp(saved ?? { x: window.innerWidth - w - 28, y: window.innerHeight - h - 24 }));
 		scheduleSleep();
 
@@ -370,7 +377,7 @@ function PixelPup({
 			window.clearTimeout(sleepTimer.current);
 			cancelAnimationFrame(raf);
 		};
-	}, [clamp, place, scheduleSleep, w, h]);
+	}, [clamp, place, scheduleSleep, storageKey, w, h]);
 
 	// Blink now and then while awake.
 	React.useEffect(() => {
@@ -392,11 +399,32 @@ function PixelPup({
 		return () => window.clearTimeout(t);
 	}, [mood]);
 
-	// Wag only when you're close.
+	// Wag while you're close, plus two settling wags as it sits back down.
+	const wasAlert = React.useRef(false);
 	React.useEffect(() => {
-		if (mood !== "alert" || dragging) return setWag(false);
-		const id = window.setInterval(() => setWag((v) => !v), 170);
-		return () => window.clearInterval(id);
+		if (dragging) {
+			setWag(false);
+			return;
+		}
+		if (mood === "alert") {
+			wasAlert.current = true;
+			const id = window.setInterval(() => setWag((v) => !v), 170);
+			return () => window.clearInterval(id);
+		}
+		if (mood === "sit" && wasAlert.current) {
+			wasAlert.current = false;
+			let ticks = 0;
+			const id = window.setInterval(() => {
+				ticks++;
+				setWag(ticks % 2 === 1);
+				if (ticks >= 4) window.clearInterval(id);
+			}, 200);
+			return () => {
+				window.clearInterval(id);
+				setWag(false);
+			};
+		}
+		setWag(false);
 	}, [mood, dragging]);
 
 	// Optional: chase the cursor.
@@ -434,6 +462,7 @@ function PixelPup({
 	}, [dragging]);
 
 	const pet = () => {
+		playSound("pop");
 		setMood("alert");
 		scheduleSleep();
 		setFx({ id: Date.now(), name: "hop" });
@@ -454,7 +483,9 @@ function PixelPup({
 					? wag
 						? "standWag"
 						: "stand"
-					: "sit";
+					: wag
+						? "sitWag"
+						: "sit";
 
 	return (
 		<button
@@ -491,9 +522,11 @@ function PixelPup({
 				setDragging(false);
 				setFx({ id: Date.now(), name: "land" });
 				scheduleSleep();
-				try {
-					localStorage.setItem(STORE, JSON.stringify(posRef.current));
-				} catch {}
+				if (storageKey) {
+					try {
+						localStorage.setItem(storageKey, JSON.stringify(posRef.current));
+					} catch {}
+				}
 			}}
 			onPointerCancel={() => {
 				drag.current = null;

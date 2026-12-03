@@ -65,7 +65,7 @@ npm i @pawkit/elements
 
 <button class="pk-button" data-variant="primary">Save</button>  <!-- variants: primary secondary solid surface ghost danger; data-size: sm lg icon icon-sm -->
 <div class="pk-card">…</div>  <div class="pk-list"><a class="pk-list-item" href="…">Row</a></div>
-<input class="pk-input">  <input type="checkbox" role="switch" class="pk-switch">  <kbd class="pk-kbd">⌘K</kbd>  <img class="pk-avatar">
+<input class="pk-input">  <input type="checkbox" role="switch" class="pk-switch">  <input type="checkbox" class="pk-checkbox">  <kbd class="pk-kbd">⌘K</kbd>  <img class="pk-avatar">
 
 <pk-segmented><button data-active>Day</button><button>Week</button></pk-segmented>   <!-- links: aria-current; data-variant="line"; role="tablist" + aria-controls -->
 <pk-fluid><a href="/a">A</a><a href="/b">B</a></pk-fluid>                             <!-- gliding hover highlight -->
@@ -100,28 +100,31 @@ Every component has a Markdown page with usage and full source: `https://ui.dogx
 - [Sounds](https://ui.dogxi.me/docs/sounds.md) `@pawkit/sounds`: UI sounds synthesized live with WebAudio — no audio files. Off by default.
 - [Button](https://ui.dogxi.me/docs/button.md) `@pawkit/button`: A button that gives a little squish when pressed. Its width doesn’t jump while loading.
 - [Switch](https://ui.dogxi.me/docs/switch.md) `@pawkit/switch`: An iOS-style switch. The thumb stretches while you hold it.
-- [Segmented Control](https://ui.dogxi.me/docs/segmented-control.md) `@pawkit/segmented-control`: A white pill glides over to your choice.
-- [Stepper](https://ui.dogxi.me/docs/stepper.md) `@pawkit/stepper`: Digits roll in the direction you press. Hold to repeat, faster and faster.
+- [Checkbox](https://ui.dogxi.me/docs/checkbox.md) `@pawkit/checkbox`: A soft, borderless checkbox that squishes on press and pops the check in.
+- [Segmented Control](https://ui.dogxi.me/docs/segmented-control.md) `@pawkit/segmented-control`: A segmented control whose indicator pill glides smoothly to your choice.
+- [Stepper](https://ui.dogxi.me/docs/stepper.md) `@pawkit/stepper`: Digits roll in place as you press. Hold to repeat, faster and faster.
 - [Slider](https://ui.dogxi.me/docs/slider.md) `@pawkit/slider`: A slightly thicker track; the thumb grows a touch while you drag.
-- [Input](https://ui.dogxi.me/docs/input.md) `@pawkit/input`: A filled, borderless input, plus a search field with a shortcut hint.
+- [Input](https://ui.dogxi.me/docs/input.md) `@pawkit/input`: A filled, borderless input, an auto-growing textarea, and a search field with a shortcut hint.
+- [Select](https://ui.dogxi.me/docs/select.md) `@pawkit/select`: A filled, borderless select trigger with a floating menu that springs open.
 - [Card](https://ui.dogxi.me/docs/card.md) `@pawkit/card`: A quiet surface, layered with a shadow and one step of gray instead of a border.
 - [List](https://ui.dogxi.me/docs/list.md) `@pawkit/list`: A grouped list like iOS Settings. Separators start after the icon.
 - [Tooltip](https://ui.dogxi.me/docs/tooltip.md) `@pawkit/tooltip`: Waits the first time, then shows instantly — like a native toolbar.
 - [Fluid Hover](https://ui.dogxi.me/docs/fluid-hover.md) `@pawkit/fluid-hover`: One highlight glides with the pointer instead of flickering between items.
+- [Rolling Number](https://ui.dogxi.me/docs/rolling-number.md) `@pawkit/rolling-number`: Each digit sits on its own vertical 0–9 reel — only the digits that changed roll into place.
 - [Dropzone](https://ui.dogxi.me/docs/dropzone.md) `@pawkit/dropzone`: Upload progress isn’t a bar — the photo sharpens from top to bottom.
-- [Toast](https://ui.dogxi.me/docs/toast.md) `@pawkit/toast`: Notifications stacked at the bottom. Hover to fan them out.
-- [Tuner](https://ui.dogxi.me/docs/tuner.md) `@pawkit/tuner`: A live tweak panel. Drag numbers to scrub; hold Shift for ×10.
-- [Kbd](https://ui.dogxi.me/docs/kbd.md) `@pawkit/kbd`: A keyboard key hint.
+- [Toast](https://ui.dogxi.me/docs/toast.md) `@pawkit/toast`: Notifications stacked at the bottom. Hover to fan out and pause; swipe to dismiss.
+- [Tuner](https://ui.dogxi.me/docs/tuner.md) `@pawkit/tuner`: A live tweak panel. Drag numbers horizontally to scrub; hold Shift for ×10.
+- [Kbd](https://ui.dogxi.me/docs/kbd.md) `@pawkit/kbd`: A keyboard shortcut cap.
 - [Pixel Pup](https://ui.dogxi.me/docs/pixel-pup.md) `@pawkit/pixel-pup`: A pixel pup (or cat) that sits quietly in the corner. It wags when you come close and dozes off when ignored. Pet it, drag it, recolor it.
-- [Juicy Button](https://ui.dogxi.me/docs/juicy-button.md) `@pawkit/juicy-button`: A juicy game-UI button: thick edge, highlight, lifts on hover, sinks all the way when pressed.
-- [Tabs](https://ui.dogxi.me/docs/tabs.md) `@pawkit/tabs`: The indicator slides to the active tab. Underline or pill style.
+- [Juicy Button](https://ui.dogxi.me/docs/juicy-button.md) `@pawkit/juicy-button`: A tactile game-UI button: thick edge, glossy highlight, lifts on hover, sinks all the way on press.
+- [Tabs](https://ui.dogxi.me/docs/tabs.md) `@pawkit/tabs`: The indicator glides to the active tab. Underline or pill style.
 - [Avatar](https://ui.dogxi.me/docs/avatar.md) `@pawkit/avatar`: Falls back to tinted initials (the last character for Chinese names). Stacks into a group.
 - [Empty State](https://ui.dogxi.me/docs/empty-state.md) `@pawkit/empty-state`: Empty-state art is a tiny wireframe of the real UI, not clip art.
-- [Popover](https://ui.dogxi.me/docs/popover.md) `@pawkit/popover`: A floating panel that grows out of its trigger.
+- [Popover](https://ui.dogxi.me/docs/popover.md) `@pawkit/popover`: A floating panel that springs out from its trigger.
 - [Menu](https://ui.dogxi.me/docs/menu.md) `@pawkit/menu`: A dropdown menu with shortcuts, checkmarks and submenus. Grouped by space, not heavy lines.
 - [Dialog](https://ui.dogxi.me/docs/dialog.md) `@pawkit/dialog`: A dialog that springs in over a softly blurred backdrop.
-- [Sheet](https://ui.dogxi.me/docs/sheet.md) `@pawkit/sheet`: A panel that slides in from the right, or rises from the bottom like iOS.
-- [Command](https://ui.dogxi.me/docs/command.md) `@pawkit/command`: A ⌘K command palette. Try pressing ⌘K on this site.
+- [Sheet](https://ui.dogxi.me/docs/sheet.md) `@pawkit/sheet`: A panel that slides in from the right, or rises from the bottom like iOS — drag to dismiss.
+- [Command](https://ui.dogxi.me/docs/command.md) `@pawkit/command`: A ⌘K command palette. Press ⌘K right now to try it.
 
 ## Rules
 
@@ -141,11 +144,14 @@ Every component has a Markdown page with usage and full source: `https://ui.dogx
 
 | Token | Light | Dark |
 | --- | --- | --- |
-| `bg` page | `#f5f5f7` | `#111111` |
-| `surface` cards | `#ffffff` | `#1a1a1a` |
-| `fill` inputs, tiles | `#ececef` | `#232323` |
-| `fill-hover` | `#e3e3e7` | `#2b2b2b` |
-| `fg` / `fg-2` / `fg-3` | `#111113` / `#6e6e73` / `#a1a1a6` | `#eeeeee` / `#a3a3a3` / `#6b6b6b` |
+| `bg` page | `#f9f9fb` | `#0e0e10` |
+| `stage` group / showcase | `#ffffff` | `#141417` |
+| `surface` cards | `#ffffff` | `#1a1a1e` |
+| `raised` popovers, thumbs | `#ffffff` | `#29292f` |
+| `fill` controls, tiles | `#f0f0f3` | `#222227` |
+| `fill-hover` | `#e7e8ed` | `#2a2a30` |
+| `field` / `field-focus` | `#f1f1f4` / `#f1f1f4` | `#222227` / `#26262c` |
+| `fg` / `fg-2` / `fg-3` | `#111113` / `#6e6e73` / `#a1a1a6` | `#f0f0f2` / `#a0a0a8` / `#6b6b73` |
 | `accent` | `#0a7cff` | `#2b8fff` |
 
 - Type: Inter (+ PingFang SC). 13px secondary, 14px body, 15px card titles, 20px+ titles (semibold, normal tracking).
@@ -155,4 +161,4 @@ Every component has a Markdown page with usage and full source: `https://ui.dogx
 
 ## Tailwind classes
 
-`bg-bg bg-surface bg-fill bg-raised text-fg text-fg-2 text-fg-3 bg-accent text-accent bg-accent-soft shadow-card shadow-float ease-spring ease-pk rounded-lg rounded-xl rounded-2xl`
+`bg-bg bg-stage bg-surface bg-fill bg-field bg-raised text-fg text-fg-2 text-fg-3 bg-accent text-accent bg-accent-soft shadow-card shadow-float ease-spring ease-pk rounded-lg rounded-xl rounded-2xl`
