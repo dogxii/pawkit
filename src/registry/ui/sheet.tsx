@@ -13,7 +13,9 @@ const damp = (d: number) => (d >= 0 ? d : -Math.log1p(-d) * 8);
 
 function canDragFrom(target: EventTarget | null, root: HTMLElement, side: "right" | "bottom") {
 	let el = target as HTMLElement | null;
-	while (el && el !== root) {
+	// The grab handle always drags, even when the sheet is scrolled.
+	if (el?.closest?.("[data-sheet-handle]")) return true;
+	while (el) {
 		const tag = el.tagName;
 		if (
 			tag === "INPUT" ||
@@ -22,30 +24,48 @@ function canDragFrom(target: EventTarget | null, root: HTMLElement, side: "right
 			el.getAttribute("role") === "slider"
 		)
 			return false;
+		// Scrolled down? Pulling down should scroll back up, not dismiss. The sheet itself counts.
 		if (side === "bottom" && el.scrollHeight > el.clientHeight && el.scrollTop > 0) return false;
+		if (el === root) break;
 		el = el.parentElement;
 	}
 	return true;
 }
 
+type Handler<E> = ((e: E) => void) | undefined;
+function compose<E>(theirs: Handler<E>, ours: (e: E) => void) {
+	return (e: E) => {
+		theirs?.(e);
+		if (!(e as { defaultPrevented?: boolean }).defaultPrevented) ours(e);
+	};
+}
+
 /**
  * A panel that slides in from the right, or rises from the bottom like an iOS sheet.
  * Drag along its axis to dismiss — pulling the other way stretches with rubber-band resistance.
+ * Long content scrolls inside the sheet; then, on touch, drag the handle to dismiss.
  */
 function SheetContent({
 	side = "right",
 	sound = true,
 	className,
 	children,
+	ref,
+	onPointerDown,
+	onPointerMove,
+	onPointerUp,
+	onPointerCancel,
 	...props
 }: React.ComponentProps<typeof SheetPrimitive.Content> & {
 	side?: "right" | "bottom";
 	sound?: boolean;
 }) {
-	const contentRef = React.useRef<HTMLDivElement>(null);
+	const contentRef = React.useRef<HTMLDivElement | null>(null);
+	const [node, setNode] = React.useState<HTMLDivElement | null>(null);
 	const overlayRef = React.useRef<HTMLDivElement>(null);
 	const closeRef = React.useRef<HTMLButtonElement>(null);
 	const timerRef = React.useRef<number | undefined>(undefined);
+	const [scrollable, setScrollable] = React.useState(false);
 	const drag = React.useRef<{
 		id: number;
 		sx: number;
@@ -56,10 +76,42 @@ function SheetContent({
 		active: boolean;
 	} | null>(null);
 
+	// Keep our ref working even when the caller passes their own.
+	const setRefs = React.useCallback(
+		(el: HTMLDivElement | null) => {
+			contentRef.current = el;
+			setNode(el);
+			if (typeof ref === "function") ref(el);
+			else if (ref) ref.current = el;
+		},
+		[ref],
+	);
+
 	React.useEffect(() => {
 		if (sound) playSound("whoosh");
 		return () => window.clearTimeout(timerRef.current);
 	}, [sound]);
+
+	// A bottom sheet with overflowing content hands vertical touch pans to the browser so it
+	// scrolls natively (touch-action must be set before the touch starts, so track it ahead).
+	React.useLayoutEffect(() => {
+		if (side !== "bottom" || !node) return;
+		const check = () => setScrollable(node.scrollHeight > node.clientHeight + 1);
+		const ro = new ResizeObserver(check);
+		const observe = () => {
+			ro.disconnect();
+			ro.observe(node);
+			for (const child of node.children) ro.observe(child);
+			check();
+		};
+		observe();
+		const mo = new MutationObserver(observe);
+		mo.observe(node, { childList: true });
+		return () => {
+			ro.disconnect();
+			mo.disconnect();
+		};
+	}, [side, node]);
 
 	const finish = (cancelled: boolean) => {
 		const d = drag.current;
@@ -108,10 +160,11 @@ function SheetContent({
 				className="fixed inset-0 z-50 bg-black/20 data-[state=closed]:animate-[pk-fade-out_200ms_ease-in_forwards] data-[state=open]:animate-[pk-fade-in_240ms_var(--pk-ease)] data-[swiped]:!animate-none dark:bg-black/50"
 			/>
 			<SheetPrimitive.Content
-				ref={contentRef}
+				{...props}
+				ref={setRefs}
 				data-slot="sheet"
 				data-side={side}
-				onPointerDown={(e) => {
+				onPointerDown={compose(onPointerDown, (e) => {
 					if (e.button !== 0 || !contentRef.current) return;
 					if (!canDragFrom(e.target, contentRef.current, side)) return;
 					drag.current = {
@@ -123,8 +176,8 @@ function SheetContent({
 						vel: 0,
 						active: false,
 					};
-				}}
-				onPointerMove={(e) => {
+				})}
+				onPointerMove={compose(onPointerMove, (e) => {
 					const d = drag.current;
 					const el = contentRef.current;
 					if (!d || !el || e.pointerId !== d.id) return;
@@ -157,25 +210,28 @@ function SheetContent({
 						const size = Math.max(1, side === "bottom" ? el.offsetHeight : el.offsetWidth);
 						overlayRef.current.style.opacity = String(Math.max(0, 1 - Math.max(0, main) / size));
 					}
-				}}
-				onPointerUp={() => finish(false)}
-				onPointerCancel={() => finish(true)}
+				})}
+				onPointerUp={compose(onPointerUp, () => finish(false))}
+				onPointerCancel={compose(onPointerCancel, () => finish(true))}
 				className={cn(
-					"fixed z-50 bg-surface shadow-float outline-none data-[swiped]:!animate-none",
+					"fixed z-50 overflow-y-auto overscroll-contain bg-surface shadow-float outline-none data-[swiped]:!animate-none",
 					side === "right" &&
 						"top-2 right-2 bottom-2 w-[min(380px,calc(100vw-16px))] touch-pan-y rounded-2xl p-5 data-[state=closed]:animate-[pk-sheet-right-out_200ms_ease-in_forwards] data-[state=open]:animate-[pk-sheet-right-in_380ms_var(--pk-ease)]",
 					side === "bottom" &&
-						"right-0 bottom-0 left-0 mx-auto max-h-[85dvh] w-full max-w-[560px] touch-pan-x rounded-t-3xl px-5 pt-2.5 pb-[max(20px,env(safe-area-inset-bottom))] data-[state=closed]:animate-[pk-sheet-up-out_200ms_ease-in_forwards] data-[state=open]:animate-[pk-sheet-up-in_400ms_var(--pk-ease)]",
+						"right-0 bottom-0 left-0 mx-auto max-h-[85dvh] w-full max-w-[560px] rounded-t-3xl px-5 pt-2.5 pb-[max(20px,env(safe-area-inset-bottom))] data-[state=closed]:animate-[pk-sheet-up-out_200ms_ease-in_forwards] data-[state=open]:animate-[pk-sheet-up-in_400ms_var(--pk-ease)]",
+					side === "bottom" && (scrollable ? "touch-pan-y" : "touch-pan-x"),
 					className,
 				)}
-				{...props}
 			>
 				<SheetPrimitive.Close ref={closeRef} className="hidden" tabIndex={-1} aria-hidden />
 				{side === "bottom" && (
 					<div
 						aria-hidden
-						className="mx-auto mb-4 h-1 w-9 cursor-grab rounded-full bg-fg/15 active:cursor-grabbing"
-					/>
+						data-sheet-handle=""
+						className="sticky -top-2.5 z-10 -mx-5 -mt-2.5 mb-2 flex cursor-grab touch-none justify-center bg-inherit pt-2.5 pb-2 active:cursor-grabbing"
+					>
+						<div className="h-1 w-9 rounded-full bg-fg/15" />
+					</div>
 				)}
 				{children}
 			</SheetPrimitive.Content>
