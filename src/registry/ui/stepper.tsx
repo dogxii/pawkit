@@ -13,6 +13,9 @@ interface StepperProps {
 	/** Shown before the number, e.g. "Gap". */
 	label?: React.ReactNode;
 	sound?: boolean;
+	/** Accessible names of the − and + buttons. */
+	decreaseLabel?: string;
+	increaseLabel?: string;
 	className?: string;
 }
 
@@ -25,6 +28,8 @@ function Stepper({
 	step = 1,
 	label,
 	sound = true,
+	decreaseLabel = "Decrease",
+	increaseLabel = "Increase",
 	className,
 }: StepperProps) {
 	const latest = React.useRef(value);
@@ -71,7 +76,7 @@ function Stepper({
 			{label && <span className="pr-1 pl-2 text-[13px] text-fg-2">{label}</span>}
 			<button
 				type="button"
-				aria-label="Decrease"
+				aria-label={decreaseLabel}
 				className={btn}
 				disabled={value <= min}
 				onPointerDown={(e) => {
@@ -97,7 +102,7 @@ function Stepper({
 			</span>
 			<button
 				type="button"
-				aria-label="Increase"
+				aria-label={increaseLabel}
 				className={btn}
 				disabled={value >= max}
 				onPointerDown={(e) => {

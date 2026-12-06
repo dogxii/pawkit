@@ -112,7 +112,7 @@ Every component has a Markdown page with usage and full source: `https://ui.dogx
 - [Fluid Hover](https://ui.dogxi.me/docs/fluid-hover.md) `@pawkit/fluid-hover`: One highlight glides with the pointer instead of flickering between items.
 - [Rolling Number](https://ui.dogxi.me/docs/rolling-number.md) `@pawkit/rolling-number`: Each digit sits on its own vertical 0–9 reel — only the digits that changed roll into place.
 - [Dropzone](https://ui.dogxi.me/docs/dropzone.md) `@pawkit/dropzone`: Upload progress isn’t a bar — the photo sharpens from top to bottom.
-- [Toast](https://ui.dogxi.me/docs/toast.md) `@pawkit/toast`: Notifications stacked at the bottom. Hover to fan out and pause; swipe to dismiss.
+- [Toast](https://ui.dogxi.me/docs/toast.md) `@pawkit/toast`: Notifications stacked at the bottom. Hover or focus to fan out and pause; swipe, click, or Esc to dismiss. Optional action button.
 - [Tuner](https://ui.dogxi.me/docs/tuner.md) `@pawkit/tuner`: A live tweak panel. Drag numbers horizontally to scrub; hold Shift for ×10.
 - [Kbd](https://ui.dogxi.me/docs/kbd.md) `@pawkit/kbd`: A keyboard shortcut cap.
 - [Pixel Pup](https://ui.dogxi.me/docs/pixel-pup.md) `@pawkit/pixel-pup`: A pixel pup (or cat) that sits quietly in the corner. It wags when you come close and dozes off when ignored. Pet it, drag it, recolor it.

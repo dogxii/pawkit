@@ -28,8 +28,13 @@ function DialogContent({
 	className,
 	children,
 	showClose = true,
+	closeLabel = "Close",
 	...props
-}: React.ComponentProps<typeof DialogPrimitive.Content> & { showClose?: boolean }) {
+}: React.ComponentProps<typeof DialogPrimitive.Content> & {
+	showClose?: boolean;
+	/** Accessible name of the close button. */
+	closeLabel?: string;
+}) {
 	return (
 		<DialogPrimitive.Portal>
 			<DialogOverlay />
@@ -46,7 +51,7 @@ function DialogContent({
 				{children}
 				{showClose && (
 					<DialogPrimitive.Close
-						aria-label="Close"
+						aria-label={closeLabel}
 						className="absolute top-3.5 right-3.5 grid size-7 place-items-center rounded-full text-fg-3 transition hover:bg-fill hover:text-fg active:scale-90"
 					>
 						<X className="size-4" />

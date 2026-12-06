@@ -193,8 +193,9 @@ export const registry: RegistryEntry[] = [
 		type: "registry:ui",
 		title: "Toast",
 		description:
-			"Notifications stacked at the bottom. Hover to fan out and pause; swipe to dismiss.",
-		descriptionZh: "叠在底部的轻通知，悬停展开并暂停倒计时，支持滑动划走。",
+			"Notifications stacked at the bottom. Hover or focus to fan out and pause; swipe, click, or Esc to dismiss. Optional action button.",
+		descriptionZh:
+			"叠在底部的轻通知，悬停或聚焦时展开并暂停倒计时；滑走、点击或按 Esc 关闭，可带一个操作按钮。",
 		files: [{ path: "registry/ui/toast.tsx" }],
 		dependencies: ["lucide-react"],
 		registryDependencies: ["utils", "sounds"],
@@ -230,7 +231,7 @@ export const registry: RegistryEntry[] = [
 		descriptionZh:
 			"安静待在角落的像素小狗（或小猫）。靠近会摇尾巴，冷落久了会打盹；能摸、能拖，也能换毛色。",
 		files: [{ path: "registry/ui/pixel-pup.tsx" }],
-		registryDependencies: ["sounds"],
+		registryDependencies: ["utils", "sounds"],
 	},
 	{
 		name: "sounds",

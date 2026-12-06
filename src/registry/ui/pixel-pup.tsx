@@ -1,5 +1,6 @@
 import * as React from "react";
 import { playSound } from "@/registry/lib/sounds";
+import { cn } from "@/registry/lib/utils";
 
 /* 16×11 sprites, facing right. b body · t tail · w belly · e ear · k eye · n nose · c closed eye */
 const DOG = {
@@ -256,6 +257,31 @@ function PupSprite({
 const STORE = "pk-pup";
 const NEAR = 160;
 
+const REDUCE = "(prefers-reduced-motion: reduce)";
+/** Live `prefers-reduced-motion`: the pup's frame-by-frame acting is JS, so CSS alone can't calm it. */
+function useReducedMotion() {
+	return React.useSyncExternalStore(
+		(cb) => {
+			const mq = matchMedia(REDUCE);
+			mq.addEventListener("change", cb);
+			return () => mq.removeEventListener("change", cb);
+		},
+		() => matchMedia(REDUCE).matches,
+		() => false,
+	);
+}
+
+/** 汪! / 喵~ on Chinese pages, Woof! / Meow~ elsewhere. */
+function defaultBark(species: PupSpecies) {
+	const lang =
+		(typeof document !== "undefined" && document.documentElement.lang) ||
+		(typeof navigator !== "undefined" && navigator.language) ||
+		"";
+	const zh = lang.toLowerCase().startsWith("zh");
+	if (species === "cat") return zh ? "喵~" : "Meow~";
+	return zh ? "汪!" : "Woof!";
+}
+
 type Mood = "sit" | "alert" | "sleep";
 
 interface PixelPupProps {
@@ -266,7 +292,7 @@ interface PixelPupProps {
 	species?: PupSpecies;
 	/** A preset name or your own colors. */
 	palette?: PupPaletteName | PupPalette;
-	/** What it says when petted. Defaults to 汪! / 喵~ */
+	/** What it says when petted. Defaults to 汪! / 喵~ on Chinese pages, Woof! / Meow~ elsewhere. */
 	bark?: string;
 	/** Milliseconds of quiet before it dozes off. */
 	sleepAfter?: number;
@@ -289,6 +315,8 @@ function PixelPup({
 	storageKey = STORE,
 }: PixelPupProps) {
 	const sprites = species === "cat" ? CAT : DOG;
+	// Reduced motion: it still reacts (pose changes), but no blinking, wagging, or paddling loops.
+	const still = useReducedMotion();
 	const colors = React.useMemo(
 		() => resolve(typeof palette === "string" ? PUP_PALETTES[palette] : palette),
 		[palette],
@@ -381,7 +409,7 @@ function PixelPup({
 
 	// Blink now and then while awake.
 	React.useEffect(() => {
-		if (mood === "sleep") return;
+		if (mood === "sleep" || still) return;
 		let t: number;
 		const loop = () => {
 			t = window.setTimeout(
@@ -397,12 +425,12 @@ function PixelPup({
 		};
 		loop();
 		return () => window.clearTimeout(t);
-	}, [mood]);
+	}, [mood, still]);
 
 	// Wag while you're close, plus two settling wags as it sits back down.
 	const wasAlert = React.useRef(false);
 	React.useEffect(() => {
-		if (dragging) {
+		if (dragging || still) {
 			setWag(false);
 			return;
 		}
@@ -425,11 +453,11 @@ function PixelPup({
 			};
 		}
 		setWag(false);
-	}, [mood, dragging]);
+	}, [mood, dragging, still]);
 
 	// Optional: chase the cursor.
 	React.useEffect(() => {
-		if (!follow || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+		if (!follow || still) return;
 		let frame = 0;
 		const id = window.setInterval(() => {
 			const c = cursor.current;
@@ -451,22 +479,29 @@ function PixelPup({
 			window.clearInterval(id);
 			setRunning(false);
 		};
-	}, [follow, place, scheduleSleep, w]);
+	}, [follow, still, place, scheduleSleep, w]);
 
 	// Paddle legs while carried.
 	const [paddle, setPaddle] = React.useState(false);
 	React.useEffect(() => {
-		if (!dragging) return;
+		if (!dragging || still) return;
 		const id = window.setInterval(() => setPaddle((v) => !v), 140);
 		return () => window.clearInterval(id);
-	}, [dragging]);
+	}, [dragging, still]);
+
+	// The bark bubble leaves after its animation (or right away to the eye, with reduced motion).
+	React.useEffect(() => {
+		if (!bubble) return;
+		const id = window.setTimeout(() => setBubble(null), 900);
+		return () => window.clearTimeout(id);
+	}, [bubble]);
 
 	const pet = () => {
 		playSound("pop");
 		setMood("alert");
 		scheduleSleep();
 		setFx({ id: Date.now(), name: "hop" });
-		setBubble({ id: Date.now(), text: bark ?? (species === "cat" ? "喵~" : "汪!") });
+		setBubble({ id: Date.now(), text: bark ?? defaultBark(species) });
 	};
 
 	if (!pos) return null;
@@ -557,9 +592,10 @@ function PixelPup({
 					key={fx?.id}
 					className="block origin-bottom"
 					style={{
-						animation: fx
-							? `${fx.name === "hop" ? "pk-hop 420ms" : "pk-land 360ms"} var(--pk-spring)`
-							: undefined,
+						animation:
+							fx && !still
+								? `${fx.name === "hop" ? "pk-hop 420ms" : "pk-land 360ms"} var(--pk-spring)`
+								: undefined,
 					}}
 				>
 					<span className="block" style={{ transform: flip ? "scaleX(-1)" : undefined }}>
@@ -568,14 +604,22 @@ function PixelPup({
 				</span>
 			</span>
 			{mood === "sleep" && !dragging && (
-				<span className="pointer-events-none absolute -top-3 right-0 animate-[pk-zz_2.4s_ease-in-out_infinite] font-mono font-semibold text-[11px] text-fg-3">
+				<span
+					className={cn(
+						"pointer-events-none absolute -top-3 right-0 font-mono font-semibold text-[11px] text-fg-3",
+						still ? "opacity-70" : "animate-[pk-zz_2.4s_ease-in-out_infinite]",
+					)}
+				>
 					z
 				</span>
 			)}
 			{bubble && (
 				<span
 					key={bubble.id}
-					className="pointer-events-none absolute -top-6 left-1/2 -translate-x-1/2 animate-[pk-bark_900ms_var(--pk-ease)_forwards] whitespace-nowrap rounded-full bg-raised px-1.5 py-0.5 font-semibold text-[11px] text-fg opacity-0 shadow-float"
+					className={cn(
+						"pointer-events-none absolute -top-6 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-full bg-raised px-1.5 py-0.5 font-semibold text-[11px] text-fg shadow-float",
+						still ? "opacity-100" : "animate-[pk-bark_900ms_var(--pk-ease)_forwards] opacity-0",
+					)}
 				>
 					{bubble.text}
 				</span>

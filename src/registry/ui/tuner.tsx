@@ -10,16 +10,23 @@ function Tuner({
 	title = "Tuner",
 	onReset,
 	defaultOpen = true,
+	resetLabel = "Reset",
+	toggleLabel = "Show or hide controls",
 	className,
 	children,
 }: {
 	title?: React.ReactNode;
 	onReset?: () => void;
 	defaultOpen?: boolean;
+	/** Accessible name of the reset button. */
+	resetLabel?: string;
+	/** Accessible name of the collapse button. */
+	toggleLabel?: string;
 	className?: string;
 	children: React.ReactNode;
 }) {
 	const [open, setOpen] = React.useState(defaultOpen);
+	const bodyId = React.useId();
 	return (
 		<div
 			data-slot="tuner"
@@ -31,7 +38,7 @@ function Tuner({
 					<button
 						type="button"
 						onClick={onReset}
-						aria-label="Reset"
+						aria-label={resetLabel}
 						className="grid size-6 place-items-center rounded-md text-fg-3 transition hover:bg-fill hover:text-fg active:rotate-[-90deg]"
 					>
 						<RotateCcw className="size-3.5" />
@@ -41,7 +48,8 @@ function Tuner({
 					type="button"
 					onClick={() => setOpen((o) => !o)}
 					aria-expanded={open}
-					aria-label="Toggle"
+					aria-controls={bodyId}
+					aria-label={toggleLabel}
 					className="grid size-6 place-items-center rounded-md text-fg-3 transition hover:bg-fill hover:text-fg"
 				>
 					<ChevronDown
@@ -53,6 +61,9 @@ function Tuner({
 				</button>
 			</div>
 			<div
+				id={bodyId}
+				// Collapsed controls are out of reach for Tab and screen readers too.
+				inert={!open}
 				className={cn(
 					"grid transition-[grid-template-rows,opacity] duration-300 ease-pk",
 					open ? "grid-rows-[1fr] opacity-100" : "grid-rows-[0fr] opacity-0",
@@ -97,6 +108,7 @@ function TunerNumber({
 	wide?: boolean;
 }) {
 	const drag = React.useRef<{ x: number; v: number } | null>(null);
+	const labelId = React.useId();
 	const [draft, setDraft] = React.useState<string | null>(null);
 	const clamp = (v: number) => Math.min(max, Math.max(min, +v.toFixed(4)));
 	const pct = Number.isFinite(min) && Number.isFinite(max) ? (value - min) / (max - min) : null;
@@ -121,9 +133,12 @@ function TunerNumber({
 				drag.current = null;
 			}}
 		>
-			<span className="text-fg-3">{label}</span>
+			<span id={labelId} className="text-fg-3">
+				{label}
+			</span>
 			<span className="flex items-center gap-1">
 				<input
+					aria-labelledby={labelId}
 					inputMode="decimal"
 					value={draft ?? String(value)}
 					onFocus={() => setDraft(String(value))}
@@ -214,11 +229,15 @@ function TunerToggle({
 	value,
 	onChange,
 	wide,
+	onText = "On",
+	offText = "Off",
 }: {
 	label: React.ReactNode;
 	value: boolean;
 	onChange: (v: boolean) => void;
 	wide?: boolean;
+	onText?: React.ReactNode;
+	offText?: React.ReactNode;
 }) {
 	return (
 		<button
@@ -230,7 +249,7 @@ function TunerToggle({
 		>
 			<span className="text-fg-3">{label}</span>
 			<span className="flex w-full items-center">
-				<span className="flex-1 font-medium text-[13px] text-fg">{value ? "On" : "Off"}</span>
+				<span className="flex-1 font-medium text-[13px] text-fg">{value ? onText : offText}</span>
 				<span
 					className={cn(
 						"grid size-3.5 place-items-center rounded-full transition-colors duration-200",

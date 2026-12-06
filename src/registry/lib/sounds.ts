@@ -102,10 +102,12 @@ const recipes: Record<SoundName, (ac: AudioContext) => void> = {
 	whoosh: (ac) => noise(ac, 0.16, 0.05),
 };
 
-/** Plays only when sounds are enabled and the tab has been interacted with. */
+/**
+ * Plays only when sounds are enabled (they're opt-in, off by default).
+ * Not tied to prefers-reduced-motion: that setting is about movement, not audio.
+ */
 export function playSound(name: SoundName) {
 	if (!enabled || typeof window === "undefined") return;
-	if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
 	try {
 		ctx ??= new AudioContext();
 		if (ctx.state === "suspended") ctx.resume();
