@@ -153,7 +153,7 @@ function ToastCard({
 				if (!isInteractive(e.target, e.currentTarget)) e.preventDefault();
 			}}
 			onPointerDown={(e) => {
-				if (e.button !== 0) return;
+				if (e.button !== 0 || isInteractive(e.target, e.currentTarget)) return;
 				gesture.current = { id: e.pointerId, sx: e.clientX, sy: e.clientY, active: false };
 			}}
 			onPointerMove={(e) => {
@@ -171,8 +171,9 @@ function ToastCard({
 			onPointerUp={(e) => {
 				const g = gesture.current;
 				gesture.current = null;
-				if (!g?.active) {
-					if (!isInteractive(e.target, e.currentTarget)) dismiss(item.id);
+				if (!g) return;
+				if (!g.active) {
+					dismiss(item.id);
 					return;
 				}
 				const mx = e.clientX - g.sx;

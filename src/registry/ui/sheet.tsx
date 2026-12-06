@@ -61,7 +61,6 @@ function SheetContent({
 	sound?: boolean;
 }) {
 	const contentRef = React.useRef<HTMLDivElement | null>(null);
-	const [node, setNode] = React.useState<HTMLDivElement | null>(null);
 	const overlayRef = React.useRef<HTMLDivElement>(null);
 	const closeRef = React.useRef<HTMLButtonElement>(null);
 	const timerRef = React.useRef<number | undefined>(undefined);
@@ -80,7 +79,6 @@ function SheetContent({
 	const setRefs = React.useCallback(
 		(el: HTMLDivElement | null) => {
 			contentRef.current = el;
-			setNode(el);
 			if (typeof ref === "function") ref(el);
 			else if (ref) ref.current = el;
 		},
@@ -95,23 +93,24 @@ function SheetContent({
 	// A bottom sheet with overflowing content hands vertical touch pans to the browser so it
 	// scrolls natively (touch-action must be set before the touch starts, so track it ahead).
 	React.useLayoutEffect(() => {
-		if (side !== "bottom" || !node) return;
-		const check = () => setScrollable(node.scrollHeight > node.clientHeight + 1);
+		const el = contentRef.current;
+		if (side !== "bottom" || !el) return;
+		const check = () => setScrollable(el.scrollHeight > el.clientHeight + 1);
 		const ro = new ResizeObserver(check);
 		const observe = () => {
 			ro.disconnect();
-			ro.observe(node);
-			for (const child of node.children) ro.observe(child);
+			ro.observe(el);
+			for (const child of el.children) ro.observe(child);
 			check();
 		};
 		observe();
 		const mo = new MutationObserver(observe);
-		mo.observe(node, { childList: true });
+		mo.observe(el, { childList: true });
 		return () => {
 			ro.disconnect();
 			mo.disconnect();
 		};
-	}, [side, node]);
+	}, [side]);
 
 	const finish = (cancelled: boolean) => {
 		const d = drag.current;
@@ -211,8 +210,14 @@ function SheetContent({
 						overlayRef.current.style.opacity = String(Math.max(0, 1 - Math.max(0, main) / size));
 					}
 				})}
-				onPointerUp={compose(onPointerUp, () => finish(false))}
-				onPointerCancel={compose(onPointerCancel, () => finish(true))}
+				onPointerUp={(e) => {
+					onPointerUp?.(e);
+					finish(false);
+				}}
+				onPointerCancel={(e) => {
+					onPointerCancel?.(e);
+					finish(true);
+				}}
 				className={cn(
 					"fixed z-50 overflow-y-auto overscroll-contain bg-surface shadow-float outline-none data-[swiped]:!animate-none",
 					side === "right" &&

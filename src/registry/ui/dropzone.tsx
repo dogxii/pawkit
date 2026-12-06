@@ -105,6 +105,7 @@ function Dropzone({
 
 	React.useEffect(
 		() => () => {
+			run.current++;
 			ctrl.current?.abort();
 			revoke();
 		},

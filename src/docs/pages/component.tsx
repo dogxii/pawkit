@@ -61,6 +61,33 @@ function PawPalLink() {
 	);
 }
 
+const textCache = new Map<string, string>();
+function useLazyText(
+	key: string,
+	load: (() => Promise<string>) | null | undefined,
+	active: boolean,
+) {
+	const [text, setText] = React.useState<string | null>(() => textCache.get(key) ?? null);
+	React.useEffect(() => {
+		const cached = textCache.get(key);
+		if (cached !== undefined) {
+			setText(cached);
+			return;
+		}
+		setText(null);
+		if (!active || !load) return;
+		let alive = true;
+		load().then((value) => {
+			textCache.set(key, value);
+			if (alive) setText(value);
+		});
+		return () => {
+			alive = false;
+		};
+	}, [key, load, active]);
+	return text;
+}
+
 export function ComponentPage() {
 	const { name = "" } = useParams();
 	const i = components.findIndex((c) => c.name === name);
@@ -70,27 +97,10 @@ export function ComponentPage() {
 	const [tab, setTab] = React.useState<"preview" | "code" | "html">("preview");
 	// Which page's Source section is open; the <details> remounts per page, so this follows it.
 	const [sourceOpenFor, setSourceOpenFor] = React.useState<string | null>(null);
-	const [raw, setRaw] = React.useState<Record<string, string>>({});
 
 	const activeTab = tab === "html" && !rawHtml ? "preview" : tab;
-	const codeKey = `code:${name}`;
-	const sourceKey = `source:${name}`;
-
-	React.useEffect(() => {
-		const jobs: [string, (() => Promise<string>) | null | undefined][] = [];
-		if (activeTab === "code") jobs.push([codeKey, demo?.loadCode]);
-		if (sourceOpenFor === name) jobs.push([sourceKey, demo?.loadSource]);
-		let alive = true;
-		for (const [key, load] of jobs) {
-			if (!load || raw[key] !== undefined) continue;
-			load().then((text) => {
-				if (alive) setRaw((r) => ({ ...r, [key]: text }));
-			});
-		}
-		return () => {
-			alive = false;
-		};
-	}, [activeTab, sourceOpenFor, name, codeKey, sourceKey, demo, raw]);
+	const codeText = useLazyText(`code:${name}`, demo?.loadCode, activeTab === "code");
+	const sourceText = useLazyText(`source:${name}`, demo?.loadSource, sourceOpenFor === name);
 
 	if (!entry || !demo)
 		return <p className="text-fg-2">{tx("没有这个组件。", "No such component.")}</p>;
@@ -134,8 +144,8 @@ export function ComponentPage() {
 					</Stage>
 				) : activeTab === "html" && rawHtml ? (
 					<CodeBlock lang="html" code={localize(rawHtml, lang)} maxHeight={460} />
-				) : raw[codeKey] !== undefined ? (
-					<CodeBlock code={toNpm(localize(raw[codeKey], lang))} maxHeight={460} />
+				) : codeText !== null ? (
+					<CodeBlock code={toNpm(localize(codeText, lang))} maxHeight={460} />
 				) : (
 					<div className="h-40 animate-pulse rounded-xl bg-fill" />
 				)}
@@ -172,8 +182,8 @@ export function ComponentPage() {
 						{tx("源码", "Source")}
 						<ArrowRight className="size-4 text-fg-3 transition-transform duration-300 ease-spring group-open:rotate-90" />
 					</summary>
-					{raw[sourceKey] !== undefined ? (
-						<CodeBlock code={raw[sourceKey]} maxHeight={560} className="mt-3" />
+					{sourceText !== null ? (
+						<CodeBlock code={sourceText} maxHeight={560} className="mt-3" />
 					) : (
 						<div className="mt-3 h-40 animate-pulse rounded-xl bg-fill" />
 					)}

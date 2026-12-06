@@ -262,11 +262,12 @@ const REDUCE = "(prefers-reduced-motion: reduce)";
 function useReducedMotion() {
 	return React.useSyncExternalStore(
 		(cb) => {
+			if (typeof matchMedia !== "function") return () => {};
 			const mq = matchMedia(REDUCE);
 			mq.addEventListener("change", cb);
 			return () => mq.removeEventListener("change", cb);
 		},
-		() => matchMedia(REDUCE).matches,
+		() => (typeof matchMedia === "function" ? matchMedia(REDUCE).matches : false),
 		() => false,
 	);
 }
@@ -500,7 +501,7 @@ function PixelPup({
 		playSound("pop");
 		setMood("alert");
 		scheduleSleep();
-		setFx({ id: Date.now(), name: "hop" });
+		if (!still) setFx({ id: Date.now(), name: "hop" });
 		setBubble({ id: Date.now(), text: bark ?? defaultBark(species) });
 	};
 
@@ -555,7 +556,7 @@ function PixelPup({
 				if (!d) return;
 				if (!d.moved) return pet();
 				setDragging(false);
-				setFx({ id: Date.now(), name: "land" });
+				if (!still) setFx({ id: Date.now(), name: "land" });
 				scheduleSleep();
 				if (storageKey) {
 					try {

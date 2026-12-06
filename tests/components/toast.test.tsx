@@ -76,10 +76,14 @@ describe("Toast", () => {
 		await waitFor(() => expect(screen.queryByRole("status")).toBeNull());
 	});
 
-	test("a tap on the card dismisses it", async () => {
+	test("a tap on the card dismisses it, while a right-click does not", async () => {
 		render(<Toaster />);
 		show(() => toast("Saved"));
 		const card = screen.getByRole("status");
+		fireEvent.pointerDown(card, { button: 2, pointerId: 1 });
+		fireEvent.pointerUp(card, { button: 2, pointerId: 1 });
+		expect(card.hasAttribute("data-leaving")).toBe(false);
+
 		fireEvent.pointerDown(card, { button: 0, pointerId: 1 });
 		fireEvent.pointerUp(card, { button: 0, pointerId: 1 });
 		await waitFor(() => expect(screen.queryByRole("status")).toBeNull());
