@@ -67,7 +67,10 @@ import { toast } from "@pawkit/elements";
 toast("Saved");
 toast.success("Copied", { description: "Paste it anywhere" });
 toast.error("Failed");
+toast("Moved to Trash", { action: { label: "Undo", onClick: restore } });
 ```
+
+Hover or focus pauses the stack; click it, or press Escape on a focused toast, to dismiss it.
 
 ## Overlays: write standard HTML
 

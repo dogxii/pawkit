@@ -20,6 +20,18 @@ export default function ToastDemo() {
 			<Button variant="danger" onClick={() => toast.error(tx("网络断开了", "You’re offline"))}>
 				{tx("失败", "Error")}
 			</Button>
+			<Button
+				onClick={() =>
+					toast(tx("已移到废纸篓", "Moved to Trash"), {
+						action: {
+							label: tx("撤销", "Undo"),
+							onClick: () => toast(tx("已恢复", "Restored")),
+						},
+					})
+				}
+			>
+				{tx("带操作", "With action")}
+			</Button>
 		</div>
 	);
 }

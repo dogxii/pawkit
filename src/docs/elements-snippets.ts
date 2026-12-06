@@ -66,6 +66,7 @@ export const ELEMENTS_SNIPPETS: Record<string, string> = {
   toast(tx("已复制链接", "Link copied"));
   toast.success(tx("已保存", "Saved"), { description: tx("更改已同步至云端", "Changes synced to the cloud") });
   toast.error(tx("网络断开了", "You’re offline"));
+  toast(tx("已移到废纸篓", "Moved to Trash"), { action: { label: tx("撤销", "Undo"), onClick: () => {} } });
 </script>`,
 
 	popover: `<button class="pk-button" data-variant="surface" popovertarget="rename-pop">
