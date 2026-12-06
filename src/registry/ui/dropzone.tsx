@@ -5,17 +5,27 @@ import { cn } from "@/registry/lib/utils";
 type Upload = (file: File, onProgress: (p: number) => void, signal: AbortSignal) => Promise<void>;
 
 interface DropzoneProps {
-	/** Upload the file and report progress 0–1. Without it, a fake upload runs (handy for demos). */
-	upload?: Upload;
+	/**
+	 * Upload the file and report progress 0–1; honor `signal` to support Remove.
+	 * Required: for demos, pass `simulateUpload`.
+	 */
+	upload: Upload;
 	onComplete?: (file: File) => void;
 	onError?: (error: unknown) => void;
+	/** A dropped file that doesn't match `accept`. */
+	onReject?: (file: File) => void;
 	accept?: string;
 	title?: React.ReactNode;
 	hint?: React.ReactNode;
+	/** Shown on the badge when the upload fails. */
+	errorLabel?: React.ReactNode;
+	/** Accessible name of the remove button. */
+	removeLabel?: string;
 	className?: string;
 }
 
-const fakeUpload: Upload = (_file, onProgress, signal) =>
+/** A pretend upload that only reports progress. For demos and prototypes — it sends nothing. */
+const simulateUpload: Upload = (_file, onProgress, signal) =>
 	new Promise((resolve, reject) => {
 		let p = 0;
 		const id = window.setInterval(() => {
@@ -32,19 +42,42 @@ const fakeUpload: Upload = (_file, onProgress, signal) =>
 		});
 	});
 
+/** Same rules as `<input accept>`: ".png", "image/*", "application/pdf", comma-separated. */
+function matchesAccept(file: File, accept: string) {
+	const rules = accept
+		.split(",")
+		.map((r) => r.trim().toLowerCase())
+		.filter(Boolean);
+	if (!rules.length) return true;
+	const name = file.name.toLowerCase();
+	const type = file.type.toLowerCase();
+	return rules.some((r) =>
+		r.startsWith(".")
+			? name.endsWith(r)
+			: r.endsWith("/*")
+				? type.startsWith(r.slice(0, -1))
+				: type === r,
+	);
+}
+
 /** Upload progress, but you watch the photo arrive — it sharpens from top to bottom. */
 function Dropzone({
-	upload = fakeUpload,
+	upload,
 	onComplete,
 	onError,
+	onReject,
 	accept = "image/*",
 	title = "Drop an image to upload",
 	hint = "or browse — JPG, PNG, HEIC up to 25 MB",
+	errorLabel = "Failed",
+	removeLabel = "Remove",
 	className,
 }: DropzoneProps) {
 	const input = React.useRef<HTMLInputElement>(null);
 	const ctrl = React.useRef<AbortController | null>(null);
 	const urlRef = React.useRef<string | null>(null);
+	// Bumped on every start / reset: callbacks from an older upload are ignored.
+	const run = React.useRef(0);
 	const [over, setOver] = React.useState(false);
 	const [state, setState] = React.useState<
 		| { kind: "idle" }
@@ -64,6 +97,7 @@ function Dropzone({
 	}, []);
 
 	const reset = React.useCallback(() => {
+		run.current++;
 		ctrl.current?.abort();
 		revoke();
 		setState({ kind: "idle" });
@@ -79,7 +113,13 @@ function Dropzone({
 
 	const start = async (file?: File) => {
 		if (!file) return;
+		if (!matchesAccept(file, accept)) {
+			onReject?.(file);
+			return;
+		}
 		reset();
+		const id = ++run.current;
+		const current = () => id === run.current;
 		const url = file.type.startsWith("image/") ? URL.createObjectURL(file) : null;
 		urlRef.current = url;
 		const c = new AbortController();
@@ -88,13 +128,16 @@ function Dropzone({
 		try {
 			await upload(
 				file,
-				(p) => setState((s) => (s.kind === "uploading" ? { ...s, progress: p } : s)),
+				(p) => {
+					if (current()) setState((s) => (s.kind === "uploading" ? { ...s, progress: p } : s));
+				},
 				c.signal,
 			);
+			if (!current()) return;
 			setState((s) => (s.kind === "uploading" ? { ...s, kind: "done", progress: 1 } : s));
 			onComplete?.(file);
 		} catch (err) {
-			if (c.signal.aborted) return;
+			if (c.signal.aborted || !current()) return;
 			setState((s) => (s.kind === "uploading" ? { ...s, kind: "error" } : s));
 			onError?.(err);
 		}
@@ -182,6 +225,12 @@ function Dropzone({
 							{state.name}
 						</span>
 						<span
+							role="progressbar"
+							aria-label={state.name}
+							aria-valuemin={0}
+							aria-valuemax={100}
+							aria-valuenow={pct}
+							aria-invalid={state.kind === "error" || undefined}
 							className={cn(
 								"grid h-6 min-w-11 place-items-center rounded-full px-2 font-medium text-[12px] tabular-nums backdrop-blur-md transition-colors duration-300",
 								state.kind === "done"
@@ -194,7 +243,7 @@ function Dropzone({
 							{state.kind === "done" ? (
 								<Check className="size-3.5 animate-pk-in" />
 							) : state.kind === "error" ? (
-								"Failed"
+								errorLabel
 							) : (
 								`${pct}%`
 							)}
@@ -203,7 +252,7 @@ function Dropzone({
 					<button
 						type="button"
 						onClick={reset}
-						aria-label="Remove"
+						aria-label={removeLabel}
 						className="absolute top-2 right-2 grid size-7 place-items-center rounded-full bg-black/35 text-white backdrop-blur-md transition-transform hover:scale-105 active:scale-95"
 					>
 						<X className="size-3.5" />
@@ -214,4 +263,4 @@ function Dropzone({
 	);
 }
 
-export { Dropzone };
+export { Dropzone, simulateUpload };
