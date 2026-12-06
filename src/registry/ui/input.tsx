@@ -35,7 +35,7 @@ interface SearchFieldProps extends React.ComponentProps<"input"> {
 
 function SearchField({ className, trailing, placeholder = " ", ...props }: SearchFieldProps) {
 	return (
-		<label className={cn("group relative flex items-center", className)}>
+		<label className={cn("relative flex items-center", className)}>
 			<input
 				type="search"
 				data-slot="search-field"

@@ -18,7 +18,7 @@ function Switch({
 				onCheckedChange?.(v);
 			}}
 			className={cn(
-				"group relative inline-flex h-[26px] w-[44px] shrink-0 cursor-pointer items-center rounded-full p-[2px]",
+				"group/switch relative inline-flex h-[26px] w-[44px] shrink-0 cursor-pointer items-center rounded-full p-[2px]",
 				"bg-fg/12 transition-colors duration-200 ease-pk data-[state=checked]:bg-success",
 				"disabled:cursor-not-allowed disabled:opacity-40",
 				className,
@@ -29,7 +29,7 @@ function Switch({
 				className={cn(
 					"pointer-events-none block h-[22px] w-[22px] rounded-full bg-white shadow-thumb",
 					"transition-[width,translate] duration-300 ease-spring",
-					"group-active:w-[27px] data-[state=checked]:translate-x-[18px] group-active:data-[state=checked]:translate-x-[13px]",
+					"group-active/switch:w-[27px] data-[state=checked]:translate-x-[18px] group-active/switch:data-[state=checked]:translate-x-[13px]",
 				)}
 			/>
 		</SwitchPrimitive.Root>
