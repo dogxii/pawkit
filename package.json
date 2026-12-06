@@ -3,6 +3,9 @@
 	"private": true,
 	"version": "0.2.1",
 	"type": "module",
+	"workspaces": [
+		"packages/*"
+	],
 	"scripts": {
 		"dev": "vite",
 		"build": "bun run registry:build && tsc -b && vite build",
@@ -12,7 +15,10 @@
 		"lint": "biome check --write .",
 		"test": "bun test",
 		"package:build": "bun scripts/build-package.ts",
-		"elements:build": "bun scripts/build-elements.ts"
+		"elements:build": "bun scripts/build-elements.ts",
+		"changeset": "changeset",
+		"version-packages": "changeset version",
+		"release": "bun run package:build && bun run elements:build && changeset publish"
 	},
 	"dependencies": {
 		"class-variance-authority": "^0.7.1",
@@ -27,7 +33,11 @@
 	},
 	"devDependencies": {
 		"@biomejs/biome": "^2.6.9",
+		"@changesets/cli": "^3.1.0",
+		"@happy-dom/global-registrator": "^21.0.4",
 		"@tailwindcss/vite": "^4.3.5",
+		"@testing-library/dom": "^10.4.2",
+		"@testing-library/react": "^16.3.3",
 		"@types/bun": "^1.4.5",
 		"@types/react": "^19.3.3",
 		"@types/react-dom": "^19.3.0",

@@ -104,7 +104,9 @@ describe("helpers", () => {
 		expect(adaptPm("npx skills add dogxii/pawkit", "bun")).toBe("bunx skills add dogxii/pawkit");
 	});
 
-	test("cn merges conflicting Tailwind utilities", () => {
+	test("cn merges conflicting Tailwind utilities, including PawKit theme tokens", () => {
 		expect(cn("h-9 px-3", "h-7")).toBe("px-3 h-7");
+		expect(cn("ease-spring", "ease-pk")).toBe("ease-pk");
+		expect(cn("animate-pk-in", "animate-pk-out")).toBe("animate-pk-out");
 	});
 });
