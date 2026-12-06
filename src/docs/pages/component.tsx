@@ -65,11 +65,32 @@ export function ComponentPage() {
 	const { name = "" } = useParams();
 	const i = components.findIndex((c) => c.name === name);
 	const entry = components[i];
-	const demo = getDemo(name);
+	const demo = React.useMemo(() => getDemo(name), [name]);
 	const rawHtml = ELEMENTS_SNIPPETS[name];
 	const [tab, setTab] = React.useState<"preview" | "code" | "html">("preview");
+	// Which page's Source section is open; the <details> remounts per page, so this follows it.
+	const [sourceOpenFor, setSourceOpenFor] = React.useState<string | null>(null);
+	const [raw, setRaw] = React.useState<Record<string, string>>({});
 
 	const activeTab = tab === "html" && !rawHtml ? "preview" : tab;
+	const codeKey = `code:${name}`;
+	const sourceKey = `source:${name}`;
+
+	React.useEffect(() => {
+		const jobs: [string, (() => Promise<string>) | null | undefined][] = [];
+		if (activeTab === "code") jobs.push([codeKey, demo?.loadCode]);
+		if (sourceOpenFor === name) jobs.push([sourceKey, demo?.loadSource]);
+		let alive = true;
+		for (const [key, load] of jobs) {
+			if (!load || raw[key] !== undefined) continue;
+			load().then((text) => {
+				if (alive) setRaw((r) => ({ ...r, [key]: text }));
+			});
+		}
+		return () => {
+			alive = false;
+		};
+	}, [activeTab, sourceOpenFor, name, codeKey, sourceKey, demo, raw]);
 
 	if (!entry || !demo)
 		return <p className="text-fg-2">{tx("没有这个组件。", "No such component.")}</p>;
@@ -113,8 +134,10 @@ export function ComponentPage() {
 					</Stage>
 				) : activeTab === "html" && rawHtml ? (
 					<CodeBlock lang="html" code={localize(rawHtml, lang)} maxHeight={460} />
+				) : raw[codeKey] !== undefined ? (
+					<CodeBlock code={toNpm(localize(raw[codeKey], lang))} maxHeight={460} />
 				) : (
-					<CodeBlock code={toNpm(localize(demo.code, lang))} maxHeight={460} />
+					<div className="h-40 animate-pulse rounded-xl bg-fill" />
 				)}
 			</section>
 
@@ -138,13 +161,22 @@ export function ComponentPage() {
 
 			{entry.name === "pixel-pup" && <PawPalLink />}
 
-			{demo.source && (
-				<details className="group space-y-3">
+			{demo.loadSource && (
+				<details
+					className="group space-y-3"
+					onToggle={(e) => {
+						if (e.currentTarget.open) setSourceOpenFor(name);
+					}}
+				>
 					<summary className="flex cursor-pointer list-none items-center gap-2 font-semibold text-[17px]">
 						{tx("源码", "Source")}
 						<ArrowRight className="size-4 text-fg-3 transition-transform duration-300 ease-spring group-open:rotate-90" />
 					</summary>
-					<CodeBlock code={demo.source} maxHeight={560} className="mt-3" />
+					{raw[sourceKey] !== undefined ? (
+						<CodeBlock code={raw[sourceKey]} maxHeight={560} className="mt-3" />
+					) : (
+						<div className="mt-3 h-40 animate-pulse rounded-xl bg-fill" />
+					)}
 				</details>
 			)}
 

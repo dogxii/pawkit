@@ -12,7 +12,10 @@ export default defineConfig({
 				codeSplitting: {
 					groups: [
 						{ name: "react", test: /node_modules[\\/](react|react-dom|react-router|scheduler)/ },
-						{ name: "vendor", test: /node_modules[\\/](?!@shikijs|shiki)/ },
+						{
+							name: "vendor",
+							test: /^(?!.*[\\/](?:\.bun[\\/])?@?shiki(?:js)?[\\/@+]).*node_modules[\\/]/,
+						},
 					],
 				},
 			},
